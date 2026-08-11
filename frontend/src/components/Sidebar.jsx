@@ -1,142 +1,190 @@
-// export default Sidebar;
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { sidebarMenus } from "../config/sidebarMenu";
-import {
-  FaHome,
-  FaFileAlt,
-  FaHistory,
-  FaSignOutAlt,
-} from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { FaSignOutAlt, FaTimes } from "react-icons/fa";
 import { firebaseLogout } from "../api/authApi";
 
+import "../styles/Navigation.css";
+
 function Sidebar({ sidebarOpen, setSidebarOpen }) {
-  const user = JSON.parse(localStorage.getItem("user"));
   const navigate = useNavigate();
+
+  const user = JSON.parse(localStorage.getItem("user"));
+
   const menuItems = sidebarMenus[user?.role] || [];
-  const isTabletOrMobile = window.innerWidth < 992;
+
+  const handleLogout = async () => {
+    try {
+      await firebaseLogout();
+    } catch (error) {
+      console.log("Firebase Logout Error:", error);
+    }
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setSidebarOpen(false);
+
+    navigate("/");
+  };
 
   return (
     <>
-  {sidebarOpen && isTabletOrMobile &&  (
-  <div
-    className="position-fixed"
-      style={{
-        display: window.innerWidth < 992 ? "block" : "none",
-        background: "rgba(0,0,0,0.5)",
-        zIndex: 1040,
-      }}
-      onClick={() => setSidebarOpen(false)}
-    />
-  )}
+      {/* =========================================
+          MOBILE OVERLAY
+      ========================================= */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
-  <div
-    className="bg-dark text-white d-flex flex-column position-fixed"
-    style={{
-      width:   window.innerWidth < 768
-    ? "260px"
-    : window.innerWidth < 992
-    ? "220px"
-    : "260px",
-      height: "100vh",
-      left: isTabletOrMobile
-  ? (sidebarOpen ? "0" : "-260px")
-  : "0",
-      top: 0,
-      zIndex: 1050,
-      transition: "left 0.3s ease",
-    }}
-  >
+      {/* =========================================
+          SIDEBAR
+      ========================================= */}
+      <aside
+        className={`cdlms-sidebar ${
+          sidebarOpen ? "sidebar-open" : ""
+        }`}
+      >
 
-      {/* Logo */}
-      <div className="text-center py-4 border-bottom">
-        <h4
-          className="fw-bold"
-          style={{
-          fontSize:
-          window.innerWidth < 992
-          ? "22px"
-          : "28px",
-          }}
-          >CDLMS</h4>
-        <small>{user?.role?.toUpperCase()} PANEL</small>
-      </div>
+        {/* =====================================
+            BRAND
+        ===================================== */}
+        <div className="sidebar-brand">
 
-      {/* Menu */}
-      <div className="flex-grow-1 mt-3">
-            {menuItems.map((item) => {
-        const Icon = item.icon;
+          <div className="sidebar-brand-logo">
+            C
+          </div>
 
-        return (
-          <NavLink
-              key={item.path}
-              to={item.path}
-              onClick={() => {
-                if (isTabletOrMobile) {
-                  setSidebarOpen(false);
-                }
-              }}
-              className={({ isActive }) =>
-                `d-flex align-items-center text-decoration-none ${
-                  isActive
-                    ? "bg-primary text-white"
-                    : "text-light"
-                }`
-              }
-              style={{
-                padding:
-                  window.innerWidth < 768
-                    ? "12px 20px"
-                    : window.innerWidth < 992
-                    ? "14px 18px"
-                    : "16px 24px",
-                fontSize:
-                  window.innerWidth < 768
-                    ? "15px"
-                    : window.innerWidth < 992
-                    ? "16px"
-                    : "17px",
-                transition: "0.3s",
-              }}
-            >
-              <span
-                className="me-3"
-                style={{
-                  fontSize:
-                    window.innerWidth < 768
-                      ? "18px"
-                      : window.innerWidth < 992
-                      ? "20px"
-                      : "22px",
-                }}
-              >
-              <Icon />
+          <div className="sidebar-brand-text">
+
+            <h2>CDLMS</h2>
+
+            <span>
+              {user?.role?.toUpperCase() || "USER"} PORTAL
             </span>
 
-            {item.name}
-          </NavLink>
-        );
-      })}
-      </div>
+          </div>
 
-      {/* Logout */}
-              <div className="border-top p-3">
-        <button
-          className="btn btn-danger w-100"
-          onClick={() => {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-            window.location.href = "/";
-            firebaseLogout();
-            navigate("/");
-          }}
-        >
-          <FaSignOutAlt className="me-2" />
-          Logout
-        </button>
-      </div>
-    </div>
-      </>
+          {/* Mobile Close */}
+          <button
+            className="sidebar-close-btn"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <FaTimes />
+          </button>
+
+        </div>
+
+
+        {/* =====================================
+            USER MINI PROFILE
+        ===================================== */}
+        <div className="sidebar-user">
+
+          <div className="sidebar-user-avatar">
+            {user?.name
+              ? user.name.charAt(0).toUpperCase()
+              : "U"}
+          </div>
+
+          <div className="sidebar-user-info">
+
+            <h6>
+              {user?.name || "Student"}
+            </h6>
+
+            <span>
+              {user?.role || "student"}
+            </span>
+
+          </div>
+
+          <span className="sidebar-online-dot"></span>
+
+        </div>
+
+
+        {/* =====================================
+            NAVIGATION
+        ===================================== */}
+        <div className="sidebar-section-title">
+          MAIN MENU
+        </div>
+
+        <nav className="sidebar-navigation">
+
+          {menuItems.map((item) => {
+
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => {
+                  setSidebarOpen(false);
+                }}
+                className={({ isActive }) =>
+                  `sidebar-link ${
+                    isActive ? "sidebar-link-active" : ""
+                  }`
+                }
+              >
+
+                <span className="sidebar-link-icon">
+                  <Icon />
+                </span>
+
+                <span className="sidebar-link-text">
+                  {item.name}
+                </span>
+
+                <span className="sidebar-link-arrow">
+                  →
+                </span>
+
+              </NavLink>
+            );
+
+          })}
+
+        </nav>
+
+
+        {/* =====================================
+            SIDEBAR FOOTER
+        ===================================== */}
+        <div className="sidebar-footer">
+
+          <button
+            className="sidebar-logout"
+            onClick={handleLogout}
+          >
+
+            <span className="sidebar-logout-icon">
+              <FaSignOutAlt />
+            </span>
+
+            <span>
+              Logout
+            </span>
+
+          </button>
+
+          <div className="sidebar-footer-text">
+            Campus Duty Leave Management
+          </div>
+
+          <div className="sidebar-version">
+            v1.0.0
+          </div>
+
+        </div>
+
+      </aside>
+    </>
   );
 }
 

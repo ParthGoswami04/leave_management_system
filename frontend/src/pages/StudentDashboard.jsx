@@ -10,29 +10,69 @@ import {
   FaClock,
   FaCheckCircle,
   FaTimesCircle,
+  FaArrowRight,
 } from "react-icons/fa";
 
+import "../styles/StudentDashboard.css";
+
 function StudentDashboard() {
+
   const navigate = useNavigate();
 
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchLeaves = async () => {
+
     try {
+
       const res = await API.get("/leave/my-leaves");
 
       setLeaves(res.data.data);
+
     } catch (error) {
+
       console.log(error);
+
     } finally {
+
       setLoading(false);
+
     }
+
   };
 
+
   useEffect(() => {
+
     fetchLeaves();
+
   }, []);
+
+
+  useEffect(() => {
+
+    loadEvents();
+
+  }, []);
+
+
+  const loadEvents = async () => {
+
+    try {
+
+      const res = await getStudentEvents();
+
+      console.log("Student Events =>", res.data);
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  };
+
 
   const total = leaves.length;
 
@@ -48,194 +88,378 @@ function StudentDashboard() {
     (leave) => leave.finalStatus === "Rejected"
   ).length;
 
-  useEffect(() => {
-  loadEvents();
-}, []);
 
-const loadEvents = async () => {
-  try {
-    const res = await getStudentEvents();
+  const getStatusClass = (status) => {
 
-    console.log("Student Events =>", res.data);
+    if (status === "Approved") {
+      return "approved";
+    }
 
-  } catch (error) {
-    console.log(error);
+    if (status === "Rejected") {
+      return "rejected";
+    }
+
+    return "pending";
+
+  };
+
+
+  if (loading) {
+
+    return <Loader />;
+
   }
-};
 
-if (loading) {
-  return <Loader />;
-}
 
   return (
-    
+
     <DashboardLayout>
-      
-      <div className="mb-4">
-        <h2 className="fw-bold">Student Dashboard</h2>
-        <p className="text-muted">
-          Welcome to the Campus Duty Leave Management System.
-        </p>
-      </div>
 
-      <div className="row g-4">
+      <div className="student-dashboard">
 
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <FaFileAlt className="text-primary fs-1 mb-3"/>
-              <h3>
-                {total}
-              </h3>
-              <p>Total Leaves</p>
+
+        {/* =================================
+            HEADER
+        ================================= */}
+
+        <div className="student-dashboard-header">
+
+          <div>
+
+            <div className="student-dashboard-label">
+              STUDENT PORTAL
             </div>
+
+            <h1 className="student-dashboard-title">
+              Student Dashboard
+            </h1>
+
+            <p className="student-dashboard-subtitle">
+              Manage your duty leave applications and track their approval status.
+            </p>
+
           </div>
+
+
+          <button
+            className="student-apply-btn"
+            onClick={() => navigate("/apply-leave")}
+          >
+
+            <FaFileAlt className="me-2" />
+
+            Apply New Leave
+
+            <FaArrowRight className="ms-2" />
+
+          </button>
+
         </div>
 
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <FaClock className="text-primary fs-1 mb-3"/>
-              <h3>{pending}</h3>
-              <p>Pending</p>
+
+        {/* =================================
+            STATISTICS
+        ================================= */}
+
+        <div className="row g-4">
+
+
+          {/* TOTAL */}
+
+          <div className="col-xl-3 col-md-6">
+
+            <div className="student-stat-card">
+
+              <div className="student-stat-content">
+
+                <div className="student-stat-icon blue">
+
+                  <FaFileAlt />
+
+                </div>
+
+                <div className="student-stat-label">
+                  Total Applications
+                </div>
+
+                <div className="student-stat-number">
+                  {total}
+                </div>
+
+                <div className="student-stat-description">
+                  All leave requests
+                </div>
+
+              </div>
+
             </div>
-          </div>
-        </div>
 
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <FaCheckCircle className="text-primary fs-1 mb-3"/>
-              <h3>{approved}</h3>
-              <p>Approved</p>
+          </div>
+
+
+          {/* PENDING */}
+
+          <div className="col-xl-3 col-md-6">
+
+            <div className="student-stat-card">
+
+              <div className="student-stat-content">
+
+                <div className="student-stat-icon orange">
+
+                  <FaClock />
+
+                </div>
+
+                <div className="student-stat-label">
+                  Pending
+                </div>
+
+                <div className="student-stat-number">
+                  {pending}
+                </div>
+
+                <div className="student-stat-description">
+                  Awaiting approval
+                </div>
+
+              </div>
+
             </div>
-          </div>
-        </div>
 
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
-              <FaTimesCircle className="text-primary fs-1 mb-3" />
-              <h3>{rejected}</h3>
-              <p>Rejected</p>
+          </div>
+
+
+          {/* APPROVED */}
+
+          <div className="col-xl-3 col-md-6">
+
+            <div className="student-stat-card">
+
+              <div className="student-stat-content">
+
+                <div className="student-stat-icon green">
+
+                  <FaCheckCircle />
+
+                </div>
+
+                <div className="student-stat-label">
+                  Approved
+                </div>
+
+                <div className="student-stat-number">
+                  {approved}
+                </div>
+
+                <div className="student-stat-description">
+                  Successfully approved
+                </div>
+
+              </div>
+
             </div>
+
           </div>
+
+
+          {/* REJECTED */}
+
+          <div className="col-xl-3 col-md-6">
+
+            <div className="student-stat-card">
+
+              <div className="student-stat-content">
+
+                <div className="student-stat-icon red">
+
+                  <FaTimesCircle />
+
+                </div>
+
+                <div className="student-stat-label">
+                  Rejected
+                </div>
+
+                <div className="student-stat-number">
+                  {rejected}
+                </div>
+
+                <div className="student-stat-description">
+                  Rejected applications
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
         </div>
 
-      </div>
 
-      <div className="card shadow-sm mt-5 border-0 rounded-4">
+        {/* =================================
+            RECENT LEAVES
+        ================================= */}
 
-        <div className="card-header bg-primary text-white">
-          <h5 className="mb-0">
-            Recent Leave Requests
-          </h5>
-        </div>
+        <div className="student-requests-card">
 
-        <div className="card-body">
 
-          {/* {loading ? (
-            <h5 className="text-center">Loading...</h5>
-          ) : ( */}
-            <div className="table-responsive"
-              style={{
-                overflowX: "auto",
-                WebkitOverflowScrolling: "touch",
-              }} 
-            >
+          <div className="student-requests-header">
 
-              <table className="table table-bordered table-hover align-middle"
-                style={{
-                  minWidth: "700px",
-                }}
-              >
+            <div>
 
-                <thead>
+              <h2 className="student-requests-title">
+                Recent Leave Requests
+              </h2>
+
+              <p className="student-requests-subtitle">
+                Overview of your latest duty leave applications
+              </p>
+
+            </div>
+
+
+            <div className="student-request-count">
+
+              {total} Requests
+
+            </div>
+
+          </div>
+
+
+          <div className="student-table-wrapper">
+
+            <table className="student-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>#</th>
+
+                  <th>Event</th>
+
+                  <th>From</th>
+
+                  <th>To</th>
+
+                  <th>Status</th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+
+                {leaves.length === 0 ? (
+
                   <tr>
-                    <th>#</th>
-                    <th>Event</th>
-                    <th>From</th>
-                    <th>To</th>
-                    <th>Status</th>
+
+                    <td
+                      colSpan="5"
+                      className="student-empty-state"
+                    >
+
+                      No Leave Applications Found
+
+                    </td>
+
                   </tr>
-                </thead>
 
-                <tbody>
+                ) : (
 
-                  {leaves.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="text-center">
-                        No Leave Applications Found
+                  leaves.map((leave, index) => (
+
+                    <tr key={leave._id}>
+
+
+                      <td>
+
+                        <div className="student-row-number">
+
+                          {(index + 1)
+                            .toString()
+                            .padStart(2, "0")}
+
+                        </div>
+
                       </td>
+
+
+                      <td>
+
+                        <span className="student-event-name">
+
+                          {leave.eventName}
+
+                        </span>
+
+                      </td>
+
+
+                      <td>
+
+                        {new Date(
+                          leave.fromDate
+                        ).toLocaleDateString()}
+
+                      </td>
+
+
+                      <td>
+
+                        {new Date(
+                          leave.toDate
+                        ).toLocaleDateString()}
+
+                      </td>
+
+
+                      <td>
+
+                        <span
+                          className={`student-status ${getStatusClass(
+                            leave.finalStatus
+                          )}`}
+                        >
+
+                          <span className="student-status-dot" />
+
+                          {leave.finalStatus}
+
+                        </span>
+
+                      </td>
+
+
                     </tr>
-                  ) : (
-                    leaves.map((leave, index) => (
-                      <tr key={leave._id}>
 
-                        <td>{index + 1}</td>
+                  ))
 
-                        <td>{leave.eventName}</td>
+                )}
 
-                        <td>
-                          {new Date(
-                            leave.fromDate
-                          ).toLocaleDateString()}
-                        </td>
 
-                        <td>
-                          {new Date(
-                            leave.toDate
-                          ).toLocaleDateString()}
-                        </td>
+              </tbody>
 
-                        <td>
+            </table>
 
-                          <span
-                              className={`badge px-3 py-2 ${
-                              leave.finalStatus === "Approved"
-                                ? "bg-success"
-                                : leave.finalStatus === "Rejected"
-                                ? "bg-danger"
-                                : "bg-warning text-dark"
-                            }`}
-                          >
-                            {leave.finalStatus}
-                          </span>
+          </div>
 
-                        </td>
-
-                      </tr>
-                    ))
-                  )}
-
-                </tbody>
-
-              </table>
-
-            </div>
-          
 
         </div>
 
+
       </div>
 
-      <div className="mt-4">
-        <button
-          className="btn btn-primary"
-          style={{
-          width:
-          window.innerWidth < 576
-          ? "100%"
-          : "auto",
-          }}
-          onClick={() => navigate("/apply-leave")}
-        >
-          Apply New Leave
-        </button>
-      </div>
     </DashboardLayout>
-  );
-}
 
+  );
+
+}
 
 export default StudentDashboard;

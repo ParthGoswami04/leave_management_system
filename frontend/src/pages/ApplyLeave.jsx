@@ -5,6 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import API from "../api/axios";
 import { getStudentEvents } from "../api/eventApi";
 import Loader from "../components/Loader";
+import "../styles/applyLeave.css";
 
 function ApplyLeave() {
   const [loading, setLoading] = useState(true);
@@ -163,92 +164,177 @@ if (loading || submitLoading) {
   return <Loader />;
 }
   return (
-    
-    <DashboardLayout>
-      <ToastContainer />
+  <DashboardLayout>
+    <ToastContainer />
 
-      <div className="card shadow border-0">
+    <div className="apply-leave-page">
 
-        <div className="card-header bg-primary text-white">
-          <h4 className="mb-0">Apply Duty Leave</h4>
+      {/* Header */}
+      <div className="apply-leave-header">
+        <div>
+          <span className="apply-leave-eyebrow">
+            DUTY LEAVE MANAGEMENT
+          </span>
+
+          <h2>Apply for Duty Leave</h2>
+
+          <p>
+            Submit your duty leave application with the required event
+            and supporting information.
+          </p>
         </div>
 
-        <div className="card-body">
+        <div className="apply-leave-header-icon">
+          <i className="bi bi-calendar-check"></i>
+        </div>
+      </div>
 
-          <form onSubmit={handleSubmit}>
 
-            <div className="row">
+      <form onSubmit={handleSubmit}>
 
-              <div className="col-md-6 mb-3">
-                <label>Student Name</label>
+        {/* Student Information */}
+        <div className="apply-section-card">
+
+          <div className="apply-section-title">
+            <div className="apply-section-icon">
+              <i className="bi bi-person"></i>
+            </div>
+
+            <div>
+              <h5>Student Information</h5>
+              <span>Your registered student details</span>
+            </div>
+          </div>
+
+
+          <div className="row g-4">
+
+            <div className="col-12 col-md-6">
+              <label>Student Name</label>
+
+              <div className="apply-input-wrapper">
+                <i className="bi bi-person"></i>
+
                 <input
                   type="text"
-                  className="form-control"
                   value={formData.studentName}
                   readOnly
                 />
               </div>
+            </div>
 
-              <div className="col-md-6 mb-3">
-                <label>Enrollment Number</label>
+
+            <div className="col-12 col-md-6">
+              <label>Enrollment Number</label>
+
+              <div className="apply-input-wrapper">
+                <i className="bi bi-card-text"></i>
+
                 <input
                   type="text"
-                  className="form-control"
                   value={formData.enrollmentNo}
                   readOnly
                 />
               </div>
+            </div>
 
-              <div className="col-md-6 mb-3">
-                <label>Course</label>
+
+            <div className="col-12 col-md-6">
+              <label>Course</label>
+
+              <div className="apply-input-wrapper">
+                <i className="bi bi-mortarboard"></i>
+
                 <input
                   type="text"
-                  className="form-control"
                   value={formData.course}
                   readOnly
                 />
               </div>
+            </div>
 
-              <div className="col-md-6 mb-3">
-                <label>Year</label>
+
+            <div className="col-12 col-md-6">
+              <label>Year</label>
+
+              <div className="apply-input-wrapper">
+                <i className="bi bi-calendar3"></i>
+
                 <input
                   type="text"
-                  className="form-control"
                   value={formData.year}
                   readOnly
                 />
               </div>
+            </div>
 
-              <div className="col-md-6 mb-3">
-                <label>Section</label>
+
+            <div className="col-12 col-md-6">
+              <label>Section</label>
+
+              <div className="apply-input-wrapper">
+                <i className="bi bi-diagram-3"></i>
+
                 <input
                   type="text"
-                  className="form-control"
                   value={formData.section}
                   readOnly
                 />
               </div>
+            </div>
 
-              <div className="col-md-6 mb-3">
-                <label>Semester</label>
+
+            <div className="col-12 col-md-6">
+              <label>Semester</label>
+
+              <div className="apply-input-wrapper">
+                <i className="bi bi-book"></i>
+
                 <input
                   type="text"
-                  className="form-control"
                   value={formData.semester}
                   readOnly
                 />
               </div>
+            </div>
 
-              <div className="col-md-6 mb-3">
-                <label className="form-label">
-                  Event
-                </label>
+          </div>
+        </div>
+
+
+        {/* Leave Details */}
+        <div className="apply-section-card">
+
+          <div className="apply-section-title">
+            <div className="apply-section-icon blue">
+              <i className="bi bi-calendar-event"></i>
+            </div>
+
+            <div>
+              <h5>Leave Details</h5>
+              <span>Select the event for which you need duty leave</span>
+            </div>
+          </div>
+
+
+          <div className="row g-4">
+
+            {/* Event */}
+            <div className="col-12 col-md-6">
+
+              <label>
+                Event <span>*</span>
+              </label>
+
+              <div className="apply-input-wrapper">
+
+                <i className="bi bi-calendar-event"></i>
 
                 <select
-                  className="form-select"
                   name="event"
                   value={formData.event}
                   onChange={handleChange}
+                  required
                 >
                   <option value="">
                     Select Event
@@ -263,86 +349,190 @@ if (loading || submitLoading) {
                     </option>
                   ))}
                 </select>
-              </div>
 
-              <div className="col-md-6 mb-3">
-              <label className="form-label">
-              Organizer
-              </label>
-              <input
-                  type="text"
-                  className="form-control"
-                  value={formData.organizer}
-                  readOnly
-              />
-              </div>
-
-              <div className="col-md-6 mb-3">
-                <label>Leave From</label>
-                <input
-                  type="date"
-                  className="form-control"
-                  name="leaveFrom"
-                  value={formData.leaveFrom}
-                  onChange={handleChange}
-                  readOnly
-                  required
-                />
-              </div>
-
-              <div className="col-md-6 mb-3">
-                <label>Leave To</label>
-                <input
-                  type="date"
-                  className="form-control"
-                  name="leaveTo"
-                  value={formData.leaveTo}
-                  onChange={handleChange}
-                  readOnly
-                  required
-                />
-              </div>
-
-              <div className="col-12 mb-3">
-                <label>Reason</label>
-                <textarea
-                  className="form-control"
-                  rows="4"
-                  name="reason"
-                  value={formData.reason}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="col-12 mb-4">
-                <label>Upload Proof (Optional)</label>
-                <input
-                  type="file"
-                  id="proof"
-                  className="form-control"
-                  name="proof"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={handleChange}
-                />
               </div>
 
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-            >
-              Apply Leave
-            </button>
 
-          </form>
+            {/* Organizer */}
+            <div className="col-12 col-md-6">
+
+              <label>Organizer</label>
+
+              <div className="apply-input-wrapper">
+
+                <i className="bi bi-person-badge"></i>
+
+                <input
+                  type="text"
+                  value={formData.organizer}
+                  readOnly
+                />
+
+              </div>
+
+            </div>
+
+
+            {/* From */}
+            <div className="col-12 col-md-6">
+
+              <label>Leave From</label>
+
+              <div className="apply-input-wrapper">
+
+                <i className="bi bi-calendar2-minus"></i>
+
+                <input
+                  type="date"
+                  name="leaveFrom"
+                  value={formData.leaveFrom}
+                  readOnly
+                  required
+                />
+
+              </div>
+
+            </div>
+
+
+            {/* To */}
+            <div className="col-12 col-md-6">
+
+              <label>Leave To</label>
+
+              <div className="apply-input-wrapper">
+
+                <i className="bi bi-calendar2-plus"></i>
+
+                <input
+                  type="date"
+                  name="leaveTo"
+                  value={formData.leaveTo}
+                  readOnly
+                  required
+                />
+
+              </div>
+
+            </div>
+
+
+            {/* Reason */}
+            <div className="col-12">
+
+              <label>
+                Reason <span>*</span>
+              </label>
+
+              <div className="apply-textarea-wrapper">
+
+                <i className="bi bi-chat-left-text"></i>
+
+                <textarea
+                  rows="5"
+                  name="reason"
+                  value={formData.reason}
+                  onChange={handleChange}
+                  placeholder="Explain the reason for your duty leave..."
+                  required
+                />
+
+              </div>
+
+            </div>
+
+
+            {/* Proof */}
+            <div className="col-12">
+
+              <label>Supporting Proof</label>
+
+              <div className="apply-file-box">
+
+                <div className="apply-file-icon">
+                  <i className="bi bi-cloud-arrow-up"></i>
+                </div>
+
+                <div className="apply-file-content">
+
+                  <strong>Upload supporting document</strong>
+
+                  <span>
+                    PDF, JPG, JPEG or PNG
+                  </span>
+
+                </div>
+
+                <input
+                  type="file"
+                  id="proof"
+                  name="proof"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={handleChange}
+                />
+
+              </div>
+
+              <small className="apply-help-text">
+                Optional — upload any document supporting your duty leave request.
+              </small>
+
+            </div>
+
+          </div>
 
         </div>
-      </div>
-      
-    </DashboardLayout>
-  );
+
+
+        {/* Bottom Action */}
+        <div className="apply-submit-card">
+
+          <div className="apply-submit-info">
+
+            <div className="apply-submit-check">
+              <i className="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+              <strong>Ready to submit?</strong>
+
+              <span>
+                Please verify your information before applying.
+              </span>
+            </div>
+
+          </div>
+
+
+          <button
+            type="submit"
+            className="apply-submit-btn"
+            disabled={submitLoading}
+          >
+
+            {submitLoading ? (
+              <>
+                <span className="spinner-border spinner-border-sm"></span>
+                Submitting...
+              </>
+            ) : (
+              <>
+                <i className="bi bi-send"></i>
+                Apply Leave
+              </>
+            )}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </DashboardLayout>
+);
 }
 
 export default ApplyLeave;

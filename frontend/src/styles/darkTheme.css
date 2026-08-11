@@ -268,3 +268,21 @@ body.dark-theme .notification-popup div{
 body.dark-theme .notification-popup small{
     color:#cfcfcf !important;
 }
+
+.dashboard-main-content {
+  background: #f5f7fb;
+  color: #1f2937;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+
+/* Dark mode */
+
+.dark-mode .dashboard-main-content,
+[data-theme="dark"] .dashboard-main-content,
+body.dark .dashboard-main-content {
+  background: #0b1120;
+  color: #e5e7eb;
+}

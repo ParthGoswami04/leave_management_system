@@ -1,16 +1,28 @@
-import { useEffect, useState } from "react";
-import { FaBell, FaUserCircle, FaBars} from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import {
+  FaBell,
+  FaUserCircle,
+  FaBars,
+  FaChevronDown,
+  FaCalendarAlt,
+  FaMapMarkerAlt,
+  FaClock,
+} from "react-icons/fa";
+
 import { useNavigate } from "react-router-dom";
+
 import {
   getUpcomingEvents,
   getLatestEvents,
 } from "../api/eventApi";
 
-// const user = JSON.parse(localStorage.getItem("user")); 
+import "../styles/Navigation.css";
 
 function Navbar({ setSidebarOpen }) {
 
   const navigate = useNavigate();
+
+  const notificationRef = useRef(null);
 
   const [user, setUser] = useState(
     JSON.parse(localStorage.getItem("user"))
@@ -19,11 +31,48 @@ function Navbar({ setSidebarOpen }) {
   const [showNotifications, setShowNotifications] =
     useState(false);
 
+  const [showProfileMenu, setShowProfileMenu] =
+    useState(false);
+
   const [upcomingEvents, setUpcomingEvents] =
     useState([]);
 
   const [latestEvents, setLatestEvents] =
     useState([]);
+
+
+  /* =========================================
+     REFRESH USER DATA
+  ========================================= */
+
+  useEffect(() => {
+
+    const handleStorage = () => {
+
+      setUser(
+        JSON.parse(localStorage.getItem("user"))
+      );
+
+    };
+
+    window.addEventListener(
+      "storage",
+      handleStorage
+    );
+
+    return () => {
+      window.removeEventListener(
+        "storage",
+        handleStorage
+      );
+    };
+
+  }, []);
+
+
+  /* =========================================
+     FETCH NOTIFICATIONS
+  ========================================= */
 
   useEffect(() => {
 
@@ -31,15 +80,18 @@ function Navbar({ setSidebarOpen }) {
 
   }, []);
 
+
   const fetchNotifications = async () => {
 
     try {
 
-      const [upcomingResponse, latestResponse] =
-        await Promise.all([
-          getUpcomingEvents(),
-          getLatestEvents(),
-        ]);
+      const [
+        upcomingResponse,
+        latestResponse,
+      ] = await Promise.all([
+        getUpcomingEvents(),
+        getLatestEvents(),
+      ]);
 
       setUpcomingEvents(
         upcomingResponse.data.data || []
@@ -60,6 +112,47 @@ function Navbar({ setSidebarOpen }) {
 
   };
 
+
+  /* =========================================
+     CLOSE DROPDOWNS OUTSIDE CLICK
+  ========================================= */
+
+  useEffect(() => {
+
+    const handleClickOutside = (event) => {
+
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+
+        setShowNotifications(false);
+
+      }
+
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+
+    };
+
+  }, []);
+
+
+  /* =========================================
+     LOGOUT
+  ========================================= */
+
   const handleLogout = () => {
 
     localStorage.removeItem("token");
@@ -68,6 +161,11 @@ function Navbar({ setSidebarOpen }) {
     navigate("/");
 
   };
+
+
+  /* =========================================
+     DATE FORMAT
+  ========================================= */
 
   const formatDate = (date) => {
 
@@ -82,297 +180,403 @@ function Navbar({ setSidebarOpen }) {
 
   };
 
-  
-  
+
+  /* =========================================
+     DAYS REMAINING
+  ========================================= */
+
   const getDaysRemaining = (startDate) => {
+
     const today = new Date();
+
     const start = new Date(startDate);
-    
+
     today.setHours(0, 0, 0, 0);
+
     start.setHours(0, 0, 0, 0);
-    
+
     const difference =
-    start.getTime() - today.getTime();
-    
+      start.getTime() - today.getTime();
+
     return Math.ceil(
-      difference / (1000 * 60 * 60 * 24)
+      difference /
+        (1000 * 60 * 60 * 24)
     );
+
   };
-  
+
+
   const notificationCount =
     upcomingEvents.length;
 
 
   return (
 
-    <nav className="navbar navbar-expand-lg bg-white shadow-sm px-4">
-
-    <div className="container-fluid d-flex justify-content-between align-items-center">
-
-  <div className="d-flex align-items-center">
-
-    <button
-      className="btn btn-outline-primary me-2"
-      style={{
-        display:
-          window.innerWidth < 992
-            ? "block"
-            : "none",
-      }}
-      onClick={() => setSidebarOpen(prev => !prev)}
-    >
-      <FaBars />
-    </button>
-
-    <h5
-  className="fw-bold text-primary mb-0"
-  style={{
-    fontSize:
-      window.innerWidth < 576
-      ? "18px"
-      : window.innerWidth < 768
-      ? "20px"
-      : window.innerWidth < 992
-      ? "24px"
-      : "28px",
-  }}
->
-      CDLMS
-    </h5>
-
-  </div>
-
-
-        {/* Right Side */}
-
-        <div className="d-flex align-items-center gap-2 flex-wrap">
-
-
-          {/* Notification */}
-
-          <div className="position-relative me-3">
-
-            <button
-              className="btn btn-light position-relative"
-              onClick={() =>
-                setShowNotifications(
-                  !showNotifications
-                )
-              }
-            >
-
-              <FaBell size={20} />
-
-              {notificationCount > 0 && (
-
-                <span
-                  className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                >
-                  {notificationCount}
-                </span>
-
-              )}
-
-            </button>
-
-
-            {/* Notification Dropdown */}
-
-            {showNotifications && (
-
-              <div
-                className="notification-popup position-absolute bg-white shadow-lg rounded-3 p-3"
-                style={{
-                  width: window.innerWidth < 576
-                    ? "95vw"
-                    : window.innerWidth < 992
-                    ? "340px"
-                    : "380px",
-                  left: window.innerWidth < 768 ? "50%" : "auto",
-                  transform:
-                    window.innerWidth < 768
-                      ? "translateX(-50%)"
-                      : "none",
-                  right: window.innerWidth >= 768 ? 0 : "auto",
-                  top: "55px",
-                  zIndex: 1050,
-                  maxHeight: "70vh",
-                  overflowY: "auto",
-                }}
-              >
-
-                <div className="d-flex justify-content-between align-items-center mb-3">
-
-                  <h5 className="fw-bold mb-0">
-                    Notifications
-                  </h5>
-
-                  <span className="badge bg-primary">
-                    {notificationCount}
-                  </span>
-
-                </div>
-
-
-                {/* Upcoming Events */}
-
-                <h6 className="text-primary fw-bold">
-                  Upcoming Events
-                </h6>
-
-
-                {upcomingEvents.length === 0 ? (
-
-                  <p className="text-muted small">
-                    No upcoming events.
-                  </p>
-
-                ) : (
-
-                  upcomingEvents.map((event) => (
-
-                    <div
-                      key={event._id}
-                      className="border rounded-3 p-3 mb-2"
-                    >
-
-                      <div className="fw-bold">
-                        {event.eventName}
-                      </div>
-
-                      <div className="small notification-text mt-1">
-                        📅 {formatDate(event.startDate)} - {formatDate(event.endDate)}
-                      </div>
-
-                      <div className="small notification-text">
-                        📍 {event.venue || "Venue not specified"}
-                      </div>
-
-                      <div className="mt-2">
-
-                          {getDaysRemaining(event.startDate) === 0 ? (
-
-                            <span className="badge bg-danger">
-                              Starts Today
-                            </span>
-
-                          ) : (
-
-                            <span className="badge bg-success">
-                              {getDaysRemaining(event.startDate)} days remaining
-                            </span>
-
-                          )}
-
-                        </div>
-
-                    </div>
-
-                  ))
-
-                )}
-
-
-                {/* Latest Events */}
-
-                <hr />
-
-                <h6 className="text-success fw-bold">
-                  Latest Events
-                </h6>
-
-
-                {latestEvents.length === 0 ? (
-
-                  <p className="text-muted small">
-                    No events found.
-                  </p>
-
-                ) : (
-
-                  latestEvents.slice(0, 5).map((event) => (
-
-                    <div
-                      key={event._id}
-                      className="border-bottom py-2"
-                    >
-
-                      <div className="fw-semibold">
-                        {event.eventName}
-                      </div>
-
-                      <div className="small text-muted">
-
-                        Created{" "}
-                        {formatDate(
-                          event.createdAt
-                        )}
-
-                      </div>
-
-                    </div>
-
-                  ))
-
-                )}
-
-              </div>
-
-            )}
-
+    <header className="cdlms-navbar">
+
+      <div className="navbar-left">
+
+        {/* MOBILE MENU */}
+        <button
+          className="navbar-menu-btn"
+          onClick={() =>
+            setSidebarOpen((prev) => !prev)
+          }
+        >
+          <FaBars />
+        </button>
+
+
+        {/* BRAND */}
+        <div
+          className="navbar-brand"
+          onClick={() => navigate("/")}
+        >
+
+          <div className="navbar-brand-icon">
+            C
           </div>
 
+          <div>
 
-          {/* User Info */}
+            <h4>
+              CDLMS
+            </h4>
 
-          <div
-              className="d-flex align-items-center me-2"
-              style={{ cursor: "pointer" }}
-              onClick={() => navigate("/profile")}
-              title="View Profile"
-            >
-              <FaUserCircle
-                size={35}
-                className="text-primary me-2"
-              />
+            <span>
+              Campus Management
+            </span>
 
-              <div
-                  style={{
-                  display:
-                  window.innerWidth < 992
-                  ? "none"
-                  : "block",
-                  }}
-                  >
-              <h6 className="mb-0">{user?.name}</h6>
-
-              <small className="text-muted text-capitalize">
-                {user?.role}
-              </small>
-            </div>
-            </div>
-
-
-          {/* Logout */}
-
-            <button
-              className="btn btn-danger btn-sm px-3"
-                style={{
-                display:
-                window.innerWidth < 992
-                ? "none"
-                : "block",
-                }}
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
+          </div>
 
         </div>
 
       </div>
 
-    </nav>
+
+      {/* =====================================
+          RIGHT SIDE
+      ===================================== */}
+
+      <div className="navbar-right">
+
+
+        {/* ===================================
+            NOTIFICATIONS
+        =================================== */}
+
+        <div
+          className="navbar-notification-wrapper"
+          ref={notificationRef}
+        >
+
+          <button
+            className="navbar-icon-btn"
+            onClick={() =>
+              setShowNotifications(
+                (prev) => !prev
+              )
+            }
+          >
+
+            <FaBell />
+
+            {notificationCount > 0 && (
+
+              <span className="notification-count">
+
+                {notificationCount > 9
+                  ? "9+"
+                  : notificationCount}
+
+              </span>
+
+            )}
+
+          </button>
+
+
+          {/* Notification Dropdown */}
+
+          {showNotifications && (
+
+            <div className="notification-dropdown">
+
+              {/* Header */}
+
+              <div className="notification-header">
+
+                <div>
+
+                  <h5>
+                    Notifications
+                  </h5>
+
+                  <span>
+                    Stay updated with campus events
+                  </span>
+
+                </div>
+
+                <span className="notification-total">
+                  {notificationCount}
+                </span>
+
+              </div>
+
+
+              {/* Upcoming */}
+
+              <div className="notification-section">
+
+                <div className="notification-section-title">
+
+                  <FaCalendarAlt />
+
+                  Upcoming Events
+
+                </div>
+
+
+                {upcomingEvents.length === 0 ? (
+
+                  <div className="notification-empty">
+
+                    No upcoming events.
+
+                  </div>
+
+                ) : (
+
+                  upcomingEvents.map((event) => {
+
+                    const days =
+                      getDaysRemaining(
+                        event.startDate
+                      );
+
+                    return (
+
+                      <div
+                        key={event._id}
+                        className="notification-event"
+                      >
+
+                        <div className="notification-event-icon">
+                          <FaCalendarAlt />
+                        </div>
+
+                        <div className="notification-event-content">
+
+                          <strong>
+                            {event.eventName}
+                          </strong>
+
+                          <div className="notification-event-detail">
+
+                            <FaCalendarAlt />
+
+                            {formatDate(
+                              event.startDate
+                            )}
+
+                            {" - "}
+
+                            {formatDate(
+                              event.endDate
+                            )}
+
+                          </div>
+
+                          <div className="notification-event-detail">
+
+                            <FaMapMarkerAlt />
+
+                            {event.venue ||
+                              "Venue not specified"}
+
+                          </div>
+
+
+                          <span
+                            className={
+                              days <= 0
+                                ? "event-badge event-today"
+                                : "event-badge"
+                            }
+                          >
+
+                            <FaClock />
+
+                            {days <= 0
+                              ? "Starts Today"
+                              : `${days} days remaining`}
+
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                    );
+
+                  })
+
+                )}
+
+              </div>
+
+
+              {/* Latest Events */}
+
+              <div className="notification-section">
+
+                <div className="notification-section-title latest-title">
+
+                  <FaClock />
+
+                  Latest Events
+
+                </div>
+
+
+                {latestEvents.length === 0 ? (
+
+                  <div className="notification-empty">
+
+                    No events found.
+
+                  </div>
+
+                ) : (
+
+                  latestEvents
+                    .slice(0, 5)
+                    .map((event) => (
+
+                      <div
+                        key={event._id}
+                        className="latest-event"
+                      >
+
+                        <strong>
+                          {event.eventName}
+                        </strong>
+
+                        <span>
+                          Created{" "}
+                          {formatDate(
+                            event.createdAt
+                          )}
+                        </span>
+
+                      </div>
+
+                    ))
+
+                )}
+
+              </div>
+
+            </div>
+
+          )}
+
+        </div>
+
+
+        {/* ===================================
+            PROFILE
+        =================================== */}
+
+        <div className="navbar-profile-wrapper">
+
+          <button
+            className="navbar-profile"
+            onClick={() =>
+              setShowProfileMenu(
+                (prev) => !prev
+              )
+            }
+          >
+
+            <FaUserCircle />
+
+            <div className="navbar-profile-info">
+
+              <strong>
+                {user?.name || "User"}
+              </strong>
+
+              <span>
+                {user?.role || "Student"}
+              </span>
+
+            </div>
+
+            <FaChevronDown
+              className={`profile-chevron ${
+                showProfileMenu
+                  ? "rotate"
+                  : ""
+              }`}
+            />
+
+          </button>
+
+
+          {showProfileMenu && (
+
+            <div className="profile-dropdown">
+
+              <button
+                onClick={() => {
+                  navigate("/profile");
+                  setShowProfileMenu(false);
+                }}
+              >
+                My Profile
+              </button>
+
+              <button
+                onClick={() => {
+                  navigate("/settings");
+                  setShowProfileMenu(false);
+                }}
+              >
+                Settings
+              </button>
+
+              <hr />
+
+              <button
+                className="profile-logout"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+
+            </div>
+
+          )}
+
+        </div>
+
+
+        {/* ===================================
+            DESKTOP LOGOUT
+        =================================== */}
+
+        <button
+          className="navbar-logout-btn"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </header>
 
   );
 

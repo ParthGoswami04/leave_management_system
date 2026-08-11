@@ -6,6 +6,7 @@ import API from "../api/axios";
 import { firebaseLogin } from "../api/authApi";
 import { Modal } from "react-bootstrap";
 import Loader from "../components/Loader";
+import "../styles/login.css";
 
 function Login() {
   const navigate = useNavigate();
@@ -325,237 +326,326 @@ if (loading) {
 }
 
   return (
-    <div className="container-fluid vh-100 d-flex justify-content-center align-items-center bg-light">
+  <div className="login-page">
 
-      <ToastContainer />
+    <ToastContainer />
 
-      <div
-        className="card shadow-lg p-4"
-        style={{ width: "420px" }}
-      >
+    <div className="login-wrapper">
 
-        <div className="text-center mb-4">
+      {/* ================= LEFT BRAND ================= */}
 
-          <FaUserGraduate
-            size={70}
-            className="text-primary"
-          />
+      <div className="login-brand">
 
-          <h3 className="mt-3">
-            Campus Duty Leave Management
-          </h3>
+        <div className="login-brand-content">
+
+          <div className="login-brand-logo">
+            <FaUserGraduate />
+          </div>
+
+          <h1>
+            Campus Duty Leave
+            <br />
+            Management System
+          </h1>
+
+          <p className="login-brand-description">
+            A smart and centralized platform for managing
+            student duty leaves, approvals, events and
+            academic workflows with complete transparency.
+          </p>
+
+          <div className="login-features">
+
+            <div className="login-feature">
+              <span className="login-feature-icon">✓</span>
+              <span>Digital Duty Leave Applications</span>
+            </div>
+
+            <div className="login-feature">
+              <span className="login-feature-icon">✓</span>
+              <span>Multi-Level Approval Workflow</span>
+            </div>
+
+            <div className="login-feature">
+              <span className="login-feature-icon">✓</span>
+              <span>Real-Time Leave Tracking</span>
+            </div>
+
+            <div className="login-feature">
+              <span className="login-feature-icon">✓</span>
+              <span>Secure & Centralized Management</span>
+            </div>
+
+          </div>
 
         </div>
 
-        <form onSubmit={handleSubmit}>
-
-          <div className="mb-3">
-
-            <label>Email</label>
-
-            <input
-              type="email"
-              className="form-control"
-              placeholder="Enter Email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-            />
-
-          {emailError && (
-          <small className="text-danger">
-            {emailError}
-          </small>
-        )}
-          </div>
-
-
-          <div className="mb-3">
-
-            <label>Password</label>
-
-             <div className="position-relative">
-
-    <input
-      type={showPassword ? "text" : "password"}
-      className="form-control"
-      style={{ paddingRight: "50px" }}
-      placeholder="Enter Password"
-      name="password"
-      value={formData.password}
-      onChange={handleChange}
-    />
-
-    <button
-      type="button"
-      onClick={() => setShowPassword(!showPassword)}
-      style={{
-        position: "absolute",
-        right: "12px",
-        top: "50%",
-        transform: "translateY(-50%)",
-        border: "none",
-        background: "transparent",
-        padding: 0,
-        fontSize: "20px",
-        cursor: "pointer",
-        zIndex: 5,
-      }}
-    >
-      {showPassword ? "🙈" : "👁"}
-    </button>
-
-  </div>
-
-{loginError && (
-  <small className="text-danger">
-    {loginError}
-  </small>
-)}
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary w-100"
-            disabled={loading}
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
-
-        <div className="text-end mt-2">
-        <button
-          type="button"
-          className="btn btn-link p-0"
-          onClick={() => setShowForgot(true)}
-        >
-          Forgot Password?
-        </button>
       </div>
 
-          <div className="text-center mt-3">
+      {/* ================= LOGIN ================= */}
 
-            <p className="mb-0">
-              Don't have an account?{" "}
-              <Link to="/signup">
-                Student Registration
-              </Link>
-            </p>
+      <div className="login-form-panel">
 
-          </div>
+        <div className="login-form-wrapper">
 
-        </form>
+          <h2 className="login-heading">
+            Welcome Back
+          </h2>
 
-      </div>
-      <Modal
-        show={showForgot}
-        onHide={() => {
-          setShowForgot(false);
-          setOtpSent(false);
-        }}
-        centered
-      >
+          <p className="login-subheading">
+            Sign in to continue to your dashboard
+          </p>
 
-        <Modal.Header closeButton>
+          <form onSubmit={handleSubmit}>
 
-          <Modal.Title>
-            Forgot Password
-          </Modal.Title>
+            {/* EMAIL */}
 
-        </Modal.Header>
+            <div className="login-field">
 
-        <Modal.Body>
+              <label className="login-label">
+                Email Address
+              </label>
 
-          <input
-            type="email"
-            className="form-control mb-3"
-            placeholder="Enter Email"
-            value={forgotData.email}
-            onChange={(e) =>
-              setForgotData({
-                ...forgotData,
-                email: e.target.value,
-              })
-            }
-          />
+              <div className="login-input-wrapper">
 
-          {!otpSent ? (
-            <button
-              className="btn btn-primary w-100"
-              onClick={sendOTP}
-              disabled={loading}
-              >
-              {loading ? "Sending..." : "Send OTP"}
-              </button>
+                <span className="login-input-icon">
+                  ✉
+                </span>
 
-          ) : (
+                <input
+                  type="email"
+                  className="login-input"
+                  placeholder="Enter your email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                />
 
-            <>
+              </div>
 
-              <input
-                type="text"
-                className="form-control mb-3"
-                placeholder="Enter OTP"
-                value={forgotData.otp}
-                onChange={(e) =>
-                  setForgotData({
-                    ...forgotData,
-                    otp: e.target.value,
-                  })
-                }
-              />
+              {emailError && (
+                <small className="login-error">
+                  {emailError}
+                </small>
+              )}
 
-              <div className="text-center mb-3">
+            </div>
 
-                    {!canResend ? (
+            {/* PASSWORD */}
 
-                      <small className="text-danger">
-                        OTP expires in{" "}
-                        {Math.floor(timer / 60)}:
-                        {(timer % 60).toString().padStart(2, "0")}
-                      </small>
+            <div className="login-field">
 
-                    ) : (
+              <label className="login-label">
+                Password
+              </label>
 
-                      <button
-                        className="btn btn-link"
-                        onClick={sendOTP}
-                      >
-                        Resend OTP
-                      </button>
+              <div className="login-input-wrapper">
 
-                    )}
+                <span className="login-input-icon">
+                  🔒
+                </span>
 
-                  </div>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="login-input"
+                  style={{ paddingRight: "48px" }}
+                  placeholder="Enter your password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                />
 
-              <input
-                type="password"
-                className="form-control mb-3"
-                placeholder="New Password"
-                value={forgotData.password}
-                onChange={(e) =>
-                  setForgotData({
-                    ...forgotData,
-                    password: e.target.value,
-                  })
-                }
-              />
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  onClick={() =>
+                    setShowPassword(!showPassword)
+                  }
+                >
+                  {showPassword ? "🙈" : "👁"}
+                </button>
+
+              </div>
+
+              {loginError && (
+                <small className="login-error">
+                  {loginError}
+                </small>
+              )}
+
+            </div>
+
+            {/* FORGOT */}
+
+            <div className="login-forgot">
+
               <button
-                className="btn btn-success w-100"
-                onClick={resetPassword}
+                type="button"
+                onClick={() => setShowForgot(true)}
               >
-                Reset Password
+                Forgot Password?
               </button>
 
-            </>
+            </div>
 
-          )}
+            {/* LOGIN BUTTON */}
 
-        </Modal.Body>
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading
+                ? "Logging in..."
+                : "Sign In"}
+            </button>
 
-      </Modal>
+            {/* REGISTER */}
+
+            <div className="login-register">
+
+              Don't have an account?{" "}
+
+              <Link to="/signup">
+                Register as Student
+              </Link>
+
+            </div>
+
+          </form>
+
+        </div>
+
+      </div>
 
     </div>
-  );
+
+    {/* ================= FORGOT PASSWORD MODAL ================= */}
+
+    <Modal
+      show={showForgot}
+      onHide={() => {
+        setShowForgot(false);
+        setOtpSent(false);
+      }}
+      centered
+      className="login-modal"
+    >
+
+      <Modal.Header closeButton>
+
+        <Modal.Title>
+          Reset Your Password
+        </Modal.Title>
+
+      </Modal.Header>
+
+      <Modal.Body>
+
+        <p className="text-muted small mb-4">
+          Enter your registered email address to
+          receive a verification OTP.
+        </p>
+
+        <input
+          type="email"
+          className="login-modal-input mb-3"
+          placeholder="Enter registered email"
+          value={forgotData.email}
+          onChange={(e) =>
+            setForgotData({
+              ...forgotData,
+              email: e.target.value,
+            })
+          }
+        />
+
+        {!otpSent ? (
+
+          <button
+            className="btn btn-primary login-modal-btn"
+            onClick={sendOTP}
+            disabled={otpLoading}
+          >
+            {otpLoading
+              ? "Sending OTP..."
+              : "Send Verification OTP"}
+          </button>
+
+        ) : (
+
+          <>
+
+            <input
+              type="text"
+              className="login-modal-input mb-3"
+              placeholder="Enter OTP"
+              value={forgotData.otp}
+              onChange={(e) =>
+                setForgotData({
+                  ...forgotData,
+                  otp: e.target.value,
+                })
+              }
+            />
+
+            <div className="login-otp-timer">
+
+              {!canResend ? (
+
+                <>
+                  OTP expires in{" "}
+                  <strong>
+                    {Math.floor(timer / 60)}:
+                    {(timer % 60)
+                      .toString()
+                      .padStart(2, "0")}
+                  </strong>
+                </>
+
+              ) : (
+
+                <button
+                  className="btn btn-link p-0"
+                  onClick={sendOTP}
+                >
+                  Resend OTP
+                </button>
+
+              )}
+
+            </div>
+
+            <input
+              type="password"
+              className="login-modal-input mb-3"
+              placeholder="Create new password"
+              value={forgotData.password}
+              onChange={(e) =>
+                setForgotData({
+                  ...forgotData,
+                  password: e.target.value,
+                })
+              }
+            />
+
+            <button
+              className="btn btn-success login-modal-btn"
+              onClick={resetPassword}
+            >
+              Reset Password
+            </button>
+
+          </>
+
+        )}
+
+      </Modal.Body>
+
+    </Modal>
+
+  </div>
+);
 }
 
 export default Login;

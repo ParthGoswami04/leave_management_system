@@ -5,7 +5,7 @@ import { ToastContainer, toast } from "react-toastify";
 import API from "../api/axios";
 import { firebaseSignup } from "../api/authApi";
 import Loader from "../components/Loader";
-
+import "../styles/signup.css";
 
 function Signup() {
   const navigate = useNavigate();
@@ -83,8 +83,6 @@ const handleChange = (e) => {
 
 const handleSubmit = async (e) => {
   e.preventDefault();
-
-    toast.error("TEST TOAST");
 
   if (
     !formData.name ||
@@ -166,11 +164,6 @@ const handleSubmit = async (e) => {
     }, 6000);
 
   } catch (error) {
-    // console.error("Signup Error:", error);
-    // console.error("ERROR CODE:", error?.code);
-    // console.error("ERROR MESSAGE:", error?.message);
-
-
     toast.error(
       error.code === "auth/email-already-in-use"
         ? "This email is already registered in Firebase."
@@ -191,529 +184,904 @@ if (loading) {
   return <Loader />;
 }
 
-  return (
-    <div className="container py-5">
+return (
+  <div className="signup-page">
 
-      <div className="card border-0 shadow-lg rounded-4">
+    <ToastContainer />
 
-        <div
-          className="card-header text-center text-white py-4"
-          style={{ 
-          background:"linear-gradient(135deg,#2563EB,#1D4ED8)"
-          }}
-          >
-          <h2 className="fw-bold mb-2">
+    <div className="signup-shell">
 
-            Student Registration
+      {/* ================= LEFT BRAND PANEL ================= */}
 
-            </h2>
+      <div className="signup-brand-panel">
 
-            <p className="mb-0">
+        <div className="brand-content">
 
-            Campus Duty Leave Management System
+          <div className="brand-logo">
+            🎓
+          </div>
 
-            </p>
-        </div>
+          <span className="brand-badge">
+            CAMPUS MANAGEMENT
+          </span>
 
-        <div className="card-body p-5">
+          <h1>
+            Build your
+            <span> digital campus identity.</span>
+          </h1>
 
-          <form onSubmit={handleSubmit}>
+          <p>
+            Join the Campus Duty Leave Management System and
+            manage your academic information, leave workflow
+            and campus activities from one secure platform.
+          </p>
 
-          <div className="d-flex align-items-center mb-4">
+          <div className="signup-features">
 
-                <div
-                    className="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center"
-                    style={{
-                        width: "45px",
-                        height: "45px",
-                        fontSize: "20px",
-                    }}
-                >
-                    👤
-                </div>
-
-                <div className="ms-3">
-
-                    <h3 className="mb-0 text-primary fw-bold">
-
-                        Personal Details
-
-                    </h3>
-
-                    <small className="text-muted">
-
-                        Enter your basic information
-
-                    </small>
-
-                </div>
-
+            <div className="signup-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Secure Authentication</strong>
+                <small>Firebase powered account security</small>
+              </div>
             </div>
 
-            <div className="row">
-
-              <div className="col-md-6 mb-3">
-                <label className="form-label fw-semibold">
-                Name
-                </label>
-                <input
-                  className="form-control rounded-3 py-2"
-                  name="name"
-                  value={formData.name}
-                  placeholder="Enter Full Name"
-                  onChange={handleChange}
-                />
+            <div className="signup-feature">
+              <div className="feature-icon">⚡</div>
+              <div>
+                <strong>Smart Leave Workflow</strong>
+                <small>Connected student & faculty approvals</small>
               </div>
-
-               <div className="col-md-6 mb-3">
-                      <label className="form-label fw-semibold">Email</label>
-
-                      <input
-                        type="email"
-                        className="form-control"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    
-
-              <div className="col-md-6 mb-3">
-                  <label className="form-label fw-semibold">Phone Number</label>
-
-                  <input
-                    type="tel"
-                    className="form-control rounded-3 py-2"
-                    name="phone"
-                    value={formData.phone}
-                    placeholder="+91"
-                    onChange={handleChange}
-                    maxLength={10}
-                  />
-                </div>  
-
-
-                <div className="col-md-6 mb-3">
-                  <label className="form-label fw-semibold">Enrollment Number</label>
-                  <input
-                    className="form-control rounded-3 py-2"
-                    name="enrollmentNumber"
-                    value={formData.enrollmentNumber}
-                    placeholder="Enrollment Number"
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="row">
-                  <div
-                    className="p-4 rounded-4"
-                    style={{
-                    background:"#F8FAFC",
-                    border:"1px solid #E2E8F0"
-                    }}
-                    ></div>
-                </div>
-
-              {/* ================= EMAIL VERIFICATION ================= */}
-
-  
-              {/* ================= password ================= */}
-
-                <hr className="my-4"/>
-                <div className="d-flex align-items-center mb-4">
-
-                    <div
-                      className="bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
-                      style={{
-                        width: "45px",
-                        height: "45px",
-                        fontSize: "20px",
-                      }}
-                    >
-                      🔒
-                    </div>
-
-                    <div className="ms-3">
-
-                      <h3 className="mb-0 text-danger fw-bold">
-                        Security
-                      </h3>
-
-                      <small className="text-muted">
-                        Create a strong password
-                      </small>
-
-                    </div>
-
-                  </div>
-                  <div className="row">
-
-  {/* Password */}
-  <div className="col-md-6 mb-3">
-    <label className="form-label fw-semibold">
-      Password
-    </label>
-
-  <div className="position-relative">
-  <input
-    type={showPassword ? "text" : "password"}
-    className="form-control rounded-3 py-2"
-    style={{ paddingRight: "50px" }}
-    name="password"
-    value={formData.password}
-    onChange={handleChange}
-    placeholder="Enter Password"
-  />
-
-  <button
-    type="button"
-    onClick={() => setShowPassword(!showPassword)}
-    style={{
-      position: "absolute",
-      right: "12px",
-      top: "50%",
-      transform: "translateY(-50%)",
-      border: "none",
-      background: "transparent",
-      padding: 0,
-      fontSize: "20px",
-      cursor: "pointer",
-      zIndex: 5,
-    }}
-  >
-    {showPassword ? "🙈" : "👁"}
-  </button>
-</div>
-
-    <small className="text-muted">
-      Password should contain at least 8 characters.
-    </small>
-
-    {/* Password strength yahin rahega */}
-    {formData.password && (
-      <div className="mt-2">
-        {passwordStrength === "Weak" && (
-          <span className="text-danger fw-bold">
-            Weak Password
-          </span>
-        )}
-
-        {passwordStrength === "Medium" && (
-          <span className="text-warning fw-bold">
-            Medium Password
-          </span>
-        )}
-
-        {passwordStrength === "Strong" && (
-          <span className="text-success fw-bold">
-            Strong Password
-          </span>
-        )}
-      </div>
-    )}
-  </div>
-
-
-  {/* Confirm Password */}
-  <div className="col-md-6 mb-3">
-
-    <label className="form-label fw-semibold">
-      Confirm Password
-    </label>
-
-    <div className="position-relative">
-  <input
-    type={showConfirmPassword ? "text" : "password"}
-    className="form-control rounded-3 py-2"
-    style={{ paddingRight: "50px" }}
-    name="confirmPassword"
-    value={formData.confirmPassword}
-    onChange={handleChange}
-    placeholder="Confirm Password"
-  />
-
-  <button
-    type="button"
-    onClick={() =>
-      setShowConfirmPassword(!showConfirmPassword)
-    }
-    style={{
-      position: "absolute",
-      right: "12px",
-      top: "50%",
-      transform: "translateY(-50%)",
-      border: "none",
-      background: "transparent",
-      padding: 0,
-      fontSize: "20px",
-      cursor: "pointer",
-      zIndex: 5,
-    }}
-  >
-    {showConfirmPassword ? "🙈" : "👁"}
-  </button>
-</div>
-
-    {formData.confirmPassword && (
-      formData.password === formData.confirmPassword ? (
-        <p className="text-success mt-2">
-          ✅ Password Matched
-        </p>
-      ) : (
-        <p className="text-danger mt-2">
-          ❌ Password Doesn't Match
-        </p>
-      )
-    )}
-  </div>
-</div>
-              {formData.role === "student" && (
-                <>
-                {/* -------------------------- Academic Details------------------------------------- */}
-
-                <hr className="my-4"/>
-
-                  <div className="d-flex align-items-center mb-4">
-
-                    <div
-                        className="bg-success text-white rounded-circle d-flex justify-content-center align-items-center"
-                        style={{
-                            width: "45px",
-                            height: "45px",
-                            fontSize: "20px",
-                        }}
-                    >
-                        🎓
-                    </div>
-
-                    <div className="ms-3">
-
-                        <h3 className="mb-0 text-success fw-bold">
-
-                            Academic Details
-
-                        </h3>
-
-                        <small className="text-muted">
-
-                            Select your academic information
-
-                        </small>
-
-                    </div>
-
-                </div>
-
-                <div
-                    className="p-4 rounded-4 mb-4"
-                    style={{
-                    background:"#F8FAFC",
-                    border:"1px solid #E2E8F0"
-                    }}
-                    ></div>
-
-              <div className="col-md-6 mb-3">
-                <label className="form-label fw-semibold">Course</label>
-                <select
-                    className="form-select rounded-3 py-2"
-                    name="course"
-                    value={formData.course}
-                    onChange={handleChange}
-                    >
-                    <option value="">Choose Course</option>
-                    <option value="B.Tech">B.Tech</option>
-                    <option value="BCA">BCA</option>
-                    <option value="MCA">MCA</option>
-                    <option value="MBA">MBA</option>
-                    <option value="BBA">BBA</option>
-                    </select>
-              </div>
-
-              <div className="col-md-6 mb-3">
-                <label className="form-label fw-semibold">Department</label>
-                    <select
-                        className="form-select rounded-3 py-2"
-                        name="department"
-                        value={formData.department}
-                        onChange={handleChange}
-                        >
-                        <option value="">Choose Department</option>
-                        <option value="CSE">Computer Science</option>
-                        <option value="IT">Information Technology</option>
-                        <option value="ECE">Electronics</option>
-                        <option value="EE">Electrical</option>
-                        <option value="ME">Mechanical</option>
-                        <option value="CE">Civil</option>
-                        </select>
-              </div>
-
-              <div className="col-md-4 mb-3">
-                <label className="form-label fw-semibold">Year</label>
-                <select
-                  className="form-select rounded-3 py-2"
-                  name="year"
-                  value={formData.year}
-                  onChange={handleChange}
-                >
-                  <option value="">Choose Year</option>
-                  <option value="1">1st</option>
-                  <option value="2">2nd</option>
-                  <option value="3">3rd</option>
-                  <option value="4">4th</option>
-                </select>
-              </div>
-
-              <div className="col-md-4 mb-3">
-                <label className="form-label fw-semibold">Semester</label>
-                <select
-                  className="form-select rounded-3 py-2"
-                  name="semester"
-                  value={formData.semester}
-                  onChange={handleChange}
-                >
-                  <option value="">Choose Semester</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                  <option value="7">7</option>
-                  <option value="8">8</option>
-                </select>
-              </div>
-
-              <div className="col-md-4 mb-3">
-                <label className="form-label fw-semibold">Section</label>
-                    <select
-                        className="form-select rounded-3 py-2"  
-                        name="section"
-                        value={formData.section}
-                        onChange={handleChange}
-                        >
-                        <option value="">Choose Section</option>
-                        <option value="A">A</option>
-                        <option value="B">B</option>
-                        <option value="C">C</option>
-                        <option value="D">D</option>
-                        </select>
-              </div>
-              </>
-            )}
-
-                        {formData.role === "mentor" && (
-              <>
-                <div className="col-md-6 mb-3">
-                  <label >Course</label>
-
-                  <select
-                    className="form-select rounded-3 py-2"
-                    name="course"
-                    value={formData.course}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select Course</option>
-                    <option value="B.Tech">B.Tech</option>
-                    <option value="BCA">BCA</option>
-                    <option value="MCA">MCA</option>
-                    <option value="MBA">MBA</option>
-                  </select>
-                </div>
-
-                <div className="col-md-6 mb-3">
-                  <label>Department</label>
-
-                  <select
-                    className="form-select"
-                    name="department"
-                    value={formData.department}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select Department</option>
-                    <option value="CSE">Computer Science</option>
-                    <option value="IT">Information Technology</option>
-                    <option value="ECE">Electronics</option>
-                    <option value="ME">Mechanical</option>
-                  </select>
-                </div>
-
-                <div className="col-md-6 mb-3">
-                  <label>Mentor Year</label>
-
-                  <select
-                    className="form-select"
-                    name="mentorYear"
-                    value={formData.mentorYear}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select Year</option>
-                    <option value="1">1st</option>
-                    <option value="2">2nd</option>
-                    <option value="3">3rd</option>
-                    <option value="4">4th</option>
-                  </select>
-                </div>
-
-                <div className="col-md-6 mb-3">
-                  <label>Mentor Section</label>
-
-                  <select
-                    className="form-select"
-                    name="mentorSection"
-                    value={formData.mentorSection}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select Section</option>
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                  </select>
-                </div>
-              </>
-            )}
-                    {formData.role === "hod" && (
-          <>
-            <div className="col-md-6 mb-3">
-              <label>Department</label>
-
-              <select
-                className="form-select"
-                name="department"
-                value={formData.department}
-                onChange={handleChange}
-              >
-                <option value="">Select Department</option>
-                <option value="CSE">Computer Science</option>
-                <option value="IT">Information Technology</option>
-                <option value="ECE">Electronics</option>
-                <option value="ME">Mechanical</option>
-              </select>
-            </div>
-          </>
-        )}
-
             </div>
 
-            <button
-  type="submit"
-  className="btn btn-primary w-100"
-  disabled={loading}
->
-  {loading ? "Creating Account..." : "Register"}
-</button>
+            <div className="signup-feature">
+              <div className="feature-icon">🛡</div>
+              <div>
+                <strong>Protected Data</strong>
+                <small>Your academic information stays secure</small>
+              </div>
+            </div>
 
-          </form>
-          <div className="text-center mt-3">
-            Already have an account?{" "}
-            <Link to="/">Login</Link>
+          </div>
+
+          <div className="brand-footer">
+            <span>Campus Duty Leave Management</span>
+            <span>v1.0</span>
           </div>
 
         </div>
 
       </div>
 
+
+      {/* ================= FORM PANEL ================= */}
+
+      <div className="signup-form-panel">
+
+        <div className="signup-form-container">
+
+          <div className="signup-heading">
+
+            <span className="mobile-brand-icon">
+              🎓
+            </span>
+
+            <div>
+              <span className="form-eyebrow">
+                CREATE ACCOUNT
+              </span>
+
+              <h2>
+                Student Registration
+              </h2>
+
+              <p>
+                Create your campus account to continue.
+              </p>
+            </div>
+
+          </div>
+
+
+          <form onSubmit={handleSubmit}>
+
+
+            {/* ================= PERSONAL ================= */}
+
+            <div className="signup-section">
+
+              <div className="section-heading">
+
+                <div className="section-number">
+                  01
+                </div>
+
+                <div>
+                  <h4>Personal Information</h4>
+                  <p>Tell us about yourself</p>
+                </div>
+
+              </div>
+
+
+              <div className="row g-3">
+
+                <div className="col-md-6">
+
+                  <label className="signup-label">
+                    Full Name
+                  </label>
+
+                  <div className="input-with-icon">
+                    <span>👤</span>
+
+                    <input
+                      className="signup-input"
+                      name="name"
+                      value={formData.name}
+                      placeholder="Enter your full name"
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                </div>
+
+
+                <div className="col-md-6">
+
+                  <label className="signup-label">
+                    Email Address
+                  </label>
+
+                  <div className="input-with-icon">
+                    <span>✉</span>
+
+                    <input
+                      type="email"
+                      className="signup-input"
+                      name="email"
+                      value={formData.email}
+                      placeholder="name@example.com"
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                </div>
+
+
+                <div className="col-md-6">
+
+                  <label className="signup-label">
+                    Phone Number
+                  </label>
+
+                  <div className="input-with-icon">
+                    <span>📱</span>
+
+                    <input
+                      type="tel"
+                      className="signup-input"
+                      name="phone"
+                      value={formData.phone}
+                      placeholder="10 digit mobile number"
+                      onChange={handleChange}
+                      maxLength={10}
+                    />
+                  </div>
+
+                </div>
+
+
+                <div className="col-md-6">
+
+                  <label className="signup-label">
+                    Enrollment Number
+                  </label>
+
+                  <div className="input-with-icon">
+                    <span>🎫</span>
+
+                    <input
+                      className="signup-input"
+                      name="enrollmentNumber"
+                      value={formData.enrollmentNumber}
+                      placeholder="University enrollment number"
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+            {/* ================= SECURITY ================= */}
+
+            <div className="signup-section">
+
+              <div className="section-heading">
+
+                <div className="section-number security-number">
+                  02
+                </div>
+
+                <div>
+                  <h4>Account Security</h4>
+                  <p>Create a strong password</p>
+                </div>
+
+              </div>
+
+
+              <div className="row g-3">
+
+                {/* Password */}
+
+                <div className="col-md-6">
+
+                  <label className="signup-label">
+                    Password
+                  </label>
+
+                  <div className="password-wrapper">
+
+                    <input
+                      type={
+                        showPassword
+                          ? "text"
+                          : "password"
+                      }
+                      className="signup-input password-input"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="Create password"
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() =>
+                        setShowPassword(!showPassword)
+                      }
+                    >
+                      {showPassword ? "🙈" : "👁"}
+                    </button>
+
+                  </div>
+
+
+                  {formData.password && (
+
+                    <div className="password-strength">
+
+                      <div className="strength-bars">
+
+                        <span
+                          className={
+                            passwordStrength !== ""
+                              ? "active"
+                              : ""
+                          }
+                        />
+
+                        <span
+                          className={
+                            passwordStrength === "Medium" ||
+                            passwordStrength === "Strong"
+                              ? "active"
+                              : ""
+                          }
+                        />
+
+                        <span
+                          className={
+                            passwordStrength === "Strong"
+                              ? "active"
+                              : ""
+                          }
+                        />
+
+                      </div>
+
+                      <small
+                        className={
+                          passwordStrength === "Strong"
+                            ? "strength-strong"
+                            : passwordStrength === "Medium"
+                            ? "strength-medium"
+                            : "strength-weak"
+                        }
+                      >
+                        {passwordStrength} password
+                      </small>
+
+                    </div>
+
+                  )}
+
+                </div>
+
+
+                {/* Confirm Password */}
+
+                <div className="col-md-6">
+
+                  <label className="signup-label">
+                    Confirm Password
+                  </label>
+
+                  <div className="password-wrapper">
+
+                    <input
+                      type={
+                        showConfirmPassword
+                          ? "text"
+                          : "password"
+                      }
+                      className="signup-input password-input"
+                      name="confirmPassword"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      placeholder="Confirm password"
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() =>
+                        setShowConfirmPassword(
+                          !showConfirmPassword
+                        )
+                      }
+                    >
+                      {showConfirmPassword ? "🙈" : "👁"}
+                    </button>
+
+                  </div>
+
+
+                  {formData.confirmPassword && (
+
+                    <div
+                      className={
+                        formData.password ===
+                        formData.confirmPassword
+                          ? "password-match success"
+                          : "password-match error"
+                      }
+                    >
+
+                      {formData.password ===
+                      formData.confirmPassword
+                        ? "✓ Passwords match"
+                        : "✕ Passwords don't match"}
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+            {/* ================= ACADEMIC ================= */}
+
+            {formData.role === "student" && (
+
+              <div className="signup-section">
+
+                <div className="section-heading">
+
+                  <div className="section-number academic-number">
+                    03
+                  </div>
+
+                  <div>
+                    <h4>Academic Information</h4>
+                    <p>Set up your academic profile</p>
+                  </div>
+
+                </div>
+
+
+                <div className="row g-3">
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Course
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="course"
+                      value={formData.course}
+                      onChange={handleChange}
+                    >
+                      <option value="">
+                        Select course
+                      </option>
+
+                      <option value="B.Tech">
+                        B.Tech
+                      </option>
+
+                      <option value="BCA">
+                        BCA
+                      </option>
+
+                      <option value="MCA">
+                        MCA
+                      </option>
+
+                      <option value="MBA">
+                        MBA
+                      </option>
+
+                      <option value="BBA">
+                        BBA
+                      </option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Department
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="department"
+                      value={formData.department}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Select department
+                      </option>
+
+                      <option value="CSE">
+                        Computer Science
+                      </option>
+
+                      <option value="IT">
+                        Information Technology
+                      </option>
+
+                      <option value="ECE">
+                        Electronics
+                      </option>
+
+                      <option value="EE">
+                        Electrical
+                      </option>
+
+                      <option value="ME">
+                        Mechanical
+                      </option>
+
+                      <option value="CE">
+                        Civil
+                      </option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-4">
+
+                    <label className="signup-label">
+                      Year
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="year"
+                      value={formData.year}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Year
+                      </option>
+
+                      <option value="1">
+                        1st Year
+                      </option>
+
+                      <option value="2">
+                        2nd Year
+                      </option>
+
+                      <option value="3">
+                        3rd Year
+                      </option>
+
+                      <option value="4">
+                        4th Year
+                      </option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-4">
+
+                    <label className="signup-label">
+                      Semester
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="semester"
+                      value={formData.semester}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Semester
+                      </option>
+
+                      {[1,2,3,4,5,6,7,8].map(
+                        (sem) => (
+                          <option
+                            key={sem}
+                            value={sem}
+                          >
+                            Semester {sem}
+                          </option>
+                        )
+                      )}
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-4">
+
+                    <label className="signup-label">
+                      Section
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="section"
+                      value={formData.section}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Section
+                      </option>
+
+                      {["A","B","C","D"].map(
+                        (section) => (
+                          <option
+                            key={section}
+                            value={section}
+                          >
+                            Section {section}
+                          </option>
+                        )
+                      )}
+
+                    </select>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            )}
+
+
+            {/* ================= MENTOR ================= */}
+
+            {formData.role === "mentor" && (
+
+              <div className="signup-section">
+
+                <div className="section-heading">
+
+                  <div className="section-number">
+                    03
+                  </div>
+
+                  <div>
+                    <h4>Mentor Information</h4>
+                    <p>Configure your mentor assignment</p>
+                  </div>
+
+                </div>
+
+
+                <div className="row g-3">
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Course
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="course"
+                      value={formData.course}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Select Course
+                      </option>
+
+                      <option value="B.Tech">
+                        B.Tech
+                      </option>
+
+                      <option value="BCA">
+                        BCA
+                      </option>
+
+                      <option value="MCA">
+                        MCA
+                      </option>
+
+                      <option value="MBA">
+                        MBA
+                      </option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Department
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="department"
+                      value={formData.department}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Select Department
+                      </option>
+
+                      <option value="CSE">
+                        Computer Science
+                      </option>
+
+                      <option value="IT">
+                        Information Technology
+                      </option>
+
+                      <option value="ECE">
+                        Electronics
+                      </option>
+
+                      <option value="ME">
+                        Mechanical
+                      </option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Mentor Year
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="mentorYear"
+                      value={formData.mentorYear}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Select Year
+                      </option>
+
+                      <option value="1">
+                        1st Year
+                      </option>
+
+                      <option value="2">
+                        2nd Year
+                      </option>
+
+                      <option value="3">
+                        3rd Year
+                      </option>
+
+                      <option value="4">
+                        4th Year
+                      </option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Mentor Section
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="mentorSection"
+                      value={formData.mentorSection}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Select Section
+                      </option>
+
+                      {["A","B","C","D"].map(
+                        (section) => (
+                          <option
+                            key={section}
+                            value={section}
+                          >
+                            Section {section}
+                          </option>
+                        )
+                      )}
+
+                    </select>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            )}
+
+
+            {/* ================= HOD ================= */}
+
+            {formData.role === "hod" && (
+
+              <div className="signup-section">
+
+                <div className="section-heading">
+
+                  <div className="section-number">
+                    03
+                  </div>
+
+                  <div>
+                    <h4>Department Information</h4>
+                    <p>Configure your department</p>
+                  </div>
+
+                </div>
+
+
+                <div className="row">
+
+                  <div className="col-md-6">
+
+                    <label className="signup-label">
+                      Department
+                    </label>
+
+                    <select
+                      className="signup-input"
+                      name="department"
+                      value={formData.department}
+                      onChange={handleChange}
+                    >
+
+                      <option value="">
+                        Select Department
+                      </option>
+
+                      <option value="CSE">
+                        Computer Science
+                      </option>
+
+                      <option value="IT">
+                        Information Technology
+                      </option>
+
+                      <option value="ECE">
+                        Electronics
+                      </option>
+
+                      <option value="ME">
+                        Mechanical
+                      </option>
+
+                    </select>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            )}
+
+
+            {/* ================= SUBMIT ================= */}
+
+            <div className="signup-submit-area">
+
+              <button
+                type="submit"
+                className="signup-submit-btn"
+                disabled={loading}
+              >
+
+                <span>
+                  {loading
+                    ? "Creating Account..."
+                    : "Create Campus Account"}
+                </span>
+
+                {!loading && (
+                  <span className="submit-arrow">
+                    →
+                  </span>
+                )}
+
+              </button>
+
+
+              <div className="login-link">
+
+                Already have an account?
+
+                <Link to="/">
+                  Sign in
+                </Link>
+
+              </div>
+
+              <div className="security-note">
+                🔒 Your information is protected with secure authentication
+              </div>
+
+            </div>
+
+          </form>
+
+        </div>
+
+      </div>
+
     </div>
-  );
+
+  </div>
+);
+
 }
 
 export default Signup;

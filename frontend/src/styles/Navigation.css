@@ -1677,3 +1677,226 @@ body.dark-mode .notification-empty {
   }
 
 }
+/* =====================================================
+   CDLMS NAVBAR - DARK MODE FIX
+   Put this at the VERY END of Navigation.css
+===================================================== */
+
+/* LIGHT MODE */
+.cdlms-navbar {
+  background: #ffffff !important;
+  color: #172033 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.cdlms-navbar * {
+  color: inherit;
+}
+
+
+/* =====================================================
+   DARK MODE
+===================================================== */
+
+/* If dark-mode class is on body */
+body.dark-mode .cdlms-navbar,
+
+/* If dark-mode class is on a parent */
+.dark-mode .cdlms-navbar {
+  background: #111827 !important;
+  color: #f8fafc !important;
+  border-bottom: 1px solid #263244 !important;
+}
+
+
+/* Brand */
+body.dark-mode .navbar-brand,
+.dark-mode .navbar-brand {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .navbar-brand h4,
+.dark-mode .navbar-brand h4 {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .navbar-brand span,
+.dark-mode .navbar-brand span {
+  color: #94a3b8 !important;
+}
+
+
+/* Mobile menu */
+body.dark-mode .navbar-menu-btn,
+.dark-mode .navbar-menu-btn {
+  color: #f8fafc !important;
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+
+/* Notification button */
+body.dark-mode .navbar-icon-btn,
+.dark-mode .navbar-icon-btn {
+  color: #f8fafc !important;
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .navbar-icon-btn:hover,
+.dark-mode .navbar-icon-btn:hover {
+  background: #273449 !important;
+  color: #ffffff !important;
+}
+
+
+/* Profile button */
+body.dark-mode .navbar-profile,
+.dark-mode .navbar-profile {
+  color: #f8fafc !important;
+  background: transparent !important;
+}
+
+body.dark-mode .navbar-profile strong,
+.dark-mode .navbar-profile strong {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .navbar-profile span,
+.dark-mode .navbar-profile span {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode .navbar-profile-icon,
+.dark-mode .navbar-profile-icon {
+  color: #60a5fa !important;
+}
+
+body.dark-mode .profile-chevron,
+.dark-mode .profile-chevron {
+  color: #94a3b8 !important;
+}
+
+
+/* Profile dropdown */
+body.dark-mode .profile-dropdown,
+.dark-mode .profile-dropdown {
+  background: #111827 !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.dark-mode .profile-menu-item,
+.dark-mode .profile-menu-item {
+  background: transparent !important;
+  color: #f8fafc !important;
+}
+
+body.dark-mode .profile-menu-item span,
+.dark-mode .profile-menu-item span {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .profile-menu-item:hover,
+.dark-mode .profile-menu-item:hover {
+  background: #1e293b !important;
+}
+
+body.dark-mode .profile-menu-icon,
+.dark-mode .profile-menu-icon {
+  color: #60a5fa !important;
+}
+
+
+/* Notification dropdown */
+body.dark-mode .notification-dropdown,
+.dark-mode .notification-dropdown {
+  background: #111827 !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+
+/* Notification header */
+body.dark-mode .notification-header h5,
+.dark-mode .notification-header h5 {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .notification-header span,
+.dark-mode .notification-header span {
+  color: #94a3b8 !important;
+}
+
+
+/* Notification section titles */
+body.dark-mode .notification-section-title,
+.dark-mode .notification-section-title {
+  color: #60a5fa !important;
+}
+
+body.dark-mode .notification-section-title span,
+.dark-mode .notification-section-title span {
+  color: inherit !important;
+}
+
+
+/* Notification events */
+body.dark-mode .notification-event,
+.dark-mode .notification-event {
+  background: #172033 !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .notification-event strong,
+.dark-mode .notification-event strong {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .notification-event-detail,
+.dark-mode .notification-event-detail {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode .notification-event-detail span,
+.dark-mode .notification-event-detail span {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .notification-event-icon,
+.dark-mode .notification-event-icon {
+  color: #60a5fa !important;
+}
+
+
+/* Latest events */
+body.dark-mode .latest-event,
+.dark-mode .latest-event {
+  border-color: #334155 !important;
+}
+
+body.dark-mode .latest-event strong,
+.dark-mode .latest-event strong {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .latest-event span,
+.dark-mode .latest-event span {
+  color: #94a3b8 !important;
+}
+
+
+/* Empty notification */
+body.dark-mode .notification-empty,
+.dark-mode .notification-empty {
+  color: #94a3b8 !important;
+}
+
+
+/* Desktop logout */
+body.dark-mode .navbar-logout-btn,
+.dark-mode .navbar-logout-btn {
+  color: #ffffff !important;
+}
+

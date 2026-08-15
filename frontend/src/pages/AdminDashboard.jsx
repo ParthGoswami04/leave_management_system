@@ -1,17 +1,25 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { getDashboardStats } from "../api/adminApi";
+
 import {
   FaUserGraduate,
   FaChalkboardTeacher,
   FaBuilding,
   FaUsers,
   FaClipboardList,
+  FaArrowUp,
+  FaChartLine,
+  FaShieldAlt,
 } from "react-icons/fa";
+
 import Loader from "../components/Loader";
+
+import "../styles/AdminDashboard.css";
 
 function AdminDashboard() {
   const [loading, setLoading] = useState(true);
+
   const [stats, setStats] = useState({
     students: 0,
     mentors: 0,
@@ -27,192 +35,316 @@ function AdminDashboard() {
   const fetchStats = async () => {
     try {
       setLoading(true);
+
       const response = await getDashboardStats();
+
       setStats(response.data.data);
     } catch (error) {
       console.log(error);
     } finally {
-    setLoading(false);
-  }
+      setLoading(false);
+    }
   };
 
-if (loading) {
-  return <Loader />;
-}
+  if (loading) {
+    return <Loader />;
+  }
+
+  const totalUsers =
+    Number(stats.students || 0) +
+    Number(stats.mentors || 0) +
+    Number(stats.organizers || 0) +
+    Number(stats.hods || 0);
+
+  const statCards = [
+    {
+      title: "Students",
+      value: stats.students,
+      description: "Registered student accounts",
+      icon: <FaUserGraduate />,
+      className: "admin-stat-blue",
+    },
+    {
+      title: "Mentors",
+      value: stats.mentors,
+      description: "Active mentor accounts",
+      icon: <FaChalkboardTeacher />,
+      className: "admin-stat-green",
+    },
+    {
+      title: "HODs",
+      value: stats.hods,
+      description: "Department heads",
+      icon: <FaBuilding />,
+      className: "admin-stat-purple",
+    },
+    {
+      title: "Organizers",
+      value: stats.organizers,
+      description: "Event organizers",
+      icon: <FaUsers />,
+      className: "admin-stat-orange",
+    },
+    {
+      title: "Total Leaves",
+      value: stats.leaves,
+      description: "Leave applications",
+      icon: <FaClipboardList />,
+      className: "admin-stat-red",
+    },
+  ];
 
   return (
     <DashboardLayout>
-      <h2 
-        className="fw-bold"
-        style={{
-          fontSize:
-            window.innerWidth < 576
-              ? "24px"
-              : window.innerWidth < 992
-              ? "28px"
-              : "34px",
-        }}
-      >Admin Dashboard</h2>
+      <div className="admin-dashboard-page">
 
-      <p 
-        className="text-muted"
-        style={{
-          fontSize:
-            window.innerWidth < 576
-              ? "14px"
-              : "16px",
-        }}
-      >
-        Campus Duty Leave Management Overview
-      </p>
+        {/* ================================
+            TOP HEADER
+        ================================= */}
 
-      <div className="row g-3 mt-2">
+        <div className="admin-dashboard-header">
 
-        <div className="col-12 col-sm-6 col-xl-4">
-          <div className="card shadow border-0 rounded-4 h-100">
-            <div className="card-body text-center"
-              style={{
-                padding:
-                  window.innerWidth < 576
-                    ? "20px"
-                    : window.innerWidth < 992
-                    ? "24px"
-                    : "32px",
-              }}
-            >
-              <FaUserGraduate 
-              style={{
-  fontSize:
-    window.innerWidth < 576
-      ? "38px"
-      : window.innerWidth < 992
-      ? "44px"
-      : "52px",
-}}
-className="text-primary mb-3"
-              />
-              <h3
-                style={{
-    fontSize:
-      window.innerWidth < 576
-        ? "28px"
-        : window.innerWidth < 992
-        ? "32px"
-        : "36px",
-  }}
-              
-              >{stats.students}</h3>
-              <p>Students</p>
+          <div className="admin-header-content">
+
+            <div className="admin-welcome-icon">
+              <FaShieldAlt />
             </div>
+
+            <div>
+              <span className="admin-overline">
+                ADMINISTRATION
+              </span>
+
+              <h1>
+                Admin Dashboard
+              </h1>
+
+              <p>
+                Manage your campus duty leave system,
+                users and organizational activities from
+                one central dashboard.
+              </p>
+            </div>
+
           </div>
+
+          <div className="admin-header-status">
+
+            <span className="admin-status-dot"></span>
+
+            <span>
+              System Active
+            </span>
+
+          </div>
+
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-4">
-          <div className="card shadow border-0 rounded-4 h-100">
-            <div className="card-body text-center"
-              style={{
-                padding:
-                  window.innerWidth < 576
-                    ? "20px"
-                    : window.innerWidth < 992
-                    ? "24px"
-                    : "32px",
-              }}
-            >
-              <FaChalkboardTeacher style={{
-  fontSize:
-    window.innerWidth < 576
-      ? "38px"
-      : window.innerWidth < 992
-      ? "44px"
-      : "52px",
-}}
-className="text-primary mb-3"/>
-              <h3>{stats.mentors}</h3>
-              <p>Mentors</p>
+
+        {/* ================================
+            OVERVIEW SUMMARY
+        ================================= */}
+
+        <div className="admin-overview-card">
+
+          <div className="admin-overview-left">
+
+            <div className="admin-overview-icon">
+              <FaChartLine />
             </div>
+
+            <div>
+              <span>
+                PLATFORM OVERVIEW
+              </span>
+
+              <h2>
+                {totalUsers}
+              </h2>
+
+              <p>
+                Total registered users across
+                the campus system
+              </p>
+            </div>
+
           </div>
+
+          <div className="admin-overview-right">
+
+            <div className="admin-growth-icon">
+              <FaArrowUp />
+            </div>
+
+            <div>
+              <strong>
+                Centralized Management
+              </strong>
+
+              <span>
+                Users & Leave Administration
+              </span>
+            </div>
+
+          </div>
+
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-4">
-          <div className="card shadow border-0 rounded-4 h-100">
-            <div className="card-body text-center"
-              style={{
-                padding:
-                  window.innerWidth < 576
-                    ? "20px"
-                    : window.innerWidth < 992
-                    ? "24px"
-                    : "32px",
-              }}
-            >
-              <FaBuilding style={{
-  fontSize:
-    window.innerWidth < 576
-      ? "38px"
-      : window.innerWidth < 992
-      ? "44px"
-      : "52px",
-}}
-className="text-primary mb-3" />
-              <h3>{stats.hods}</h3>
-              <p>HODs</p>
-            </div>
+
+        {/* ================================
+            STATISTICS HEADER
+        ================================= */}
+
+        <div className="admin-section-heading">
+
+          <div>
+            <span>
+              SYSTEM STATISTICS
+            </span>
+
+            <h2>
+              Campus Overview
+            </h2>
           </div>
+
+          <p>
+            Current platform statistics
+          </p>
+
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-4">
-          <div className="card shadow border-0 rounded-4 h-100">
-            <div className="card-body text-center"
-              style={{
-                padding:
-                  window.innerWidth < 576
-                    ? "20px"
-                    : window.innerWidth < 992
-                    ? "24px"
-                    : "32px",
-              }}
+
+        {/* ================================
+            STATISTICS CARDS
+        ================================= */}
+
+        <div className="admin-stats-grid">
+
+          {statCards.map((stat) => (
+
+            <div
+              className={`admin-stat-card ${stat.className}`}
+              key={stat.title}
             >
-              <FaUsers style={{
-  fontSize:
-    window.innerWidth < 576
-      ? "38px"
-      : window.innerWidth < 992
-      ? "44px"
-      : "52px",
-}}
-className="text-primary mb-3" />
-              <h3>{stats.organizers}</h3>
-              <p>Organizers</p>
+
+              <div className="admin-stat-top">
+
+                <div className="admin-stat-icon">
+                  {stat.icon}
+                </div>
+
+                <div className="admin-stat-arrow">
+                  <FaArrowUp />
+                </div>
+
+              </div>
+
+              <div className="admin-stat-content">
+
+                <span className="admin-stat-title">
+                  {stat.title}
+                </span>
+
+                <strong className="admin-stat-value">
+                  {stat.value}
+                </strong>
+
+                <span className="admin-stat-description">
+                  {stat.description}
+                </span>
+
+              </div>
+
+              <div className="admin-stat-line"></div>
+
             </div>
-          </div>
+
+          ))}
+
         </div>
 
-        <div className="col-12 col-sm-6 col-xl-4">
-          <div className="card shadow border-0 rounded-4 h-100">
-            <div className="card-body text-center"
-              style={{
-                padding:
-                  window.innerWidth < 576
-                    ? "20px"
-                    : window.innerWidth < 992
-                    ? "24px"
-                    : "32px",
-              }}
-            >
-              <FaClipboardList style={{
-  fontSize:
-    window.innerWidth < 576
-      ? "38px"
-      : window.innerWidth < 992
-      ? "44px"
-      : "52px",
-}}
-className="text-primary mb-3" />
-              <h3>{stats.leaves}</h3>
-              <p>Total Leaves</p>
+
+        {/* ================================
+            QUICK SUMMARY
+        ================================= */}
+
+        <div className="admin-summary-section">
+
+          <div className="admin-summary-card">
+
+            <div className="admin-summary-icon blue">
+              <FaUserGraduate />
             </div>
+
+            <div>
+              <span>
+                Student Population
+              </span>
+
+              <strong>
+                {stats.students}
+              </strong>
+            </div>
+
           </div>
+
+
+          <div className="admin-summary-card">
+
+            <div className="admin-summary-icon green">
+              <FaChalkboardTeacher />
+            </div>
+
+            <div>
+              <span>
+                Academic Mentors
+              </span>
+
+              <strong>
+                {stats.mentors}
+              </strong>
+            </div>
+
+          </div>
+
+
+          <div className="admin-summary-card">
+
+            <div className="admin-summary-icon purple">
+              <FaBuilding />
+            </div>
+
+            <div>
+              <span>
+                Departments Heads
+              </span>
+
+              <strong>
+                {stats.hods}
+              </strong>
+            </div>
+
+          </div>
+
+
+          <div className="admin-summary-card">
+
+            <div className="admin-summary-icon orange">
+              <FaUsers />
+            </div>
+
+            <div>
+              <span>
+                Event Organizers
+              </span>
+
+              <strong>
+                {stats.organizers}
+              </strong>
+            </div>
+
+          </div>
+
         </div>
 
       </div>

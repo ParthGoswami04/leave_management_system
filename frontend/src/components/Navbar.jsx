@@ -7,7 +7,11 @@ import {
   FaCalendarAlt,
   FaMapMarkerAlt,
   FaClock,
+  FaUser,
+  FaCog,
+  FaSignOutAlt,
 } from "react-icons/fa";
+import "../styles/dashboardTheme.css";
 
 import { useNavigate } from "react-router-dom";
 
@@ -19,10 +23,10 @@ import {
 import "../styles/Navigation.css";
 
 function Navbar({ setSidebarOpen }) {
-
   const navigate = useNavigate();
 
   const notificationRef = useRef(null);
+  const profileRef = useRef(null);
 
   const [user, setUser] = useState(
     JSON.parse(localStorage.getItem("user"))
@@ -40,25 +44,18 @@ function Navbar({ setSidebarOpen }) {
   const [latestEvents, setLatestEvents] =
     useState([]);
 
-
   /* =========================================
      REFRESH USER DATA
   ========================================= */
 
   useEffect(() => {
-
     const handleStorage = () => {
-
       setUser(
         JSON.parse(localStorage.getItem("user"))
       );
-
     };
 
-    window.addEventListener(
-      "storage",
-      handleStorage
-    );
+    window.addEventListener("storage", handleStorage);
 
     return () => {
       window.removeEventListener(
@@ -66,25 +63,18 @@ function Navbar({ setSidebarOpen }) {
         handleStorage
       );
     };
-
   }, []);
-
 
   /* =========================================
      FETCH NOTIFICATIONS
   ========================================= */
 
   useEffect(() => {
-
     fetchNotifications();
-
   }, []);
 
-
   const fetchNotifications = async () => {
-
     try {
-
       const [
         upcomingResponse,
         latestResponse,
@@ -100,36 +90,37 @@ function Navbar({ setSidebarOpen }) {
       setLatestEvents(
         latestResponse.data.data || []
       );
-
     } catch (error) {
-
       console.log(
         "Notification Error:",
         error
       );
-
     }
-
   };
 
-
   /* =========================================
-     CLOSE DROPDOWNS OUTSIDE CLICK
+     CLOSE DROPDOWNS ON OUTSIDE CLICK
   ========================================= */
 
   useEffect(() => {
-
     const handleClickOutside = (event) => {
-
       if (
         notificationRef.current &&
-        !notificationRef.current.contains(event.target)
+        !notificationRef.current.contains(
+          event.target
+        )
       ) {
-
         setShowNotifications(false);
-
       }
 
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(
+          event.target
+        )
+      ) {
+        setShowProfileMenu(false);
+      }
     };
 
     document.addEventListener(
@@ -138,36 +129,32 @@ function Navbar({ setSidebarOpen }) {
     );
 
     return () => {
-
       document.removeEventListener(
         "mousedown",
         handleClickOutside
       );
-
     };
-
   }, []);
-
 
   /* =========================================
      LOGOUT
   ========================================= */
 
   const handleLogout = () => {
-
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
+    setShowProfileMenu(false);
+
     navigate("/");
-
   };
-
 
   /* =========================================
      DATE FORMAT
   ========================================= */
 
   const formatDate = (date) => {
+    if (!date) return "-";
 
     return new Date(date).toLocaleDateString(
       "en-IN",
@@ -177,22 +164,19 @@ function Navbar({ setSidebarOpen }) {
         year: "numeric",
       }
     );
-
   };
-
 
   /* =========================================
      DAYS REMAINING
   ========================================= */
 
   const getDaysRemaining = (startDate) => {
+    if (!startDate) return 0;
 
     const today = new Date();
-
     const start = new Date(startDate);
 
     today.setHours(0, 0, 0, 0);
-
     start.setHours(0, 0, 0, 0);
 
     const difference =
@@ -202,64 +186,60 @@ function Navbar({ setSidebarOpen }) {
       difference /
         (1000 * 60 * 60 * 24)
     );
-
   };
-
 
   const notificationCount =
     upcomingEvents.length;
 
+  /* =========================================
+     NAVBAR
+  ========================================= */
 
   return (
-
     <header className="cdlms-navbar">
+
+      {/* =====================================
+          LEFT SIDE
+      ===================================== */}
 
       <div className="navbar-left">
 
         {/* MOBILE MENU */}
         <button
+          type="button"
           className="navbar-menu-btn"
           onClick={() =>
             setSidebarOpen((prev) => !prev)
           }
+          aria-label="Toggle sidebar"
         >
           <FaBars />
         </button>
-
 
         {/* BRAND */}
         <div
           className="navbar-brand"
           onClick={() => navigate("/")}
         >
-
           <div className="navbar-brand-icon">
             C
           </div>
 
-          <div>
-
-            <h4>
-              CDLMS
-            </h4>
+          <div className="navbar-brand-content">
+            <h4>CDLMS</h4>
 
             <span>
               Campus Management
             </span>
-
           </div>
-
         </div>
-
       </div>
-
 
       {/* =====================================
           RIGHT SIDE
       ===================================== */}
 
       <div className="navbar-right">
-
 
         {/* ===================================
             NOTIFICATIONS
@@ -269,37 +249,36 @@ function Navbar({ setSidebarOpen }) {
           className="navbar-notification-wrapper"
           ref={notificationRef}
         >
-
           <button
-            className="navbar-icon-btn"
-            onClick={() =>
+            type="button"
+            className={`navbar-icon-btn ${
+              showNotifications
+                ? "navbar-icon-btn-active"
+                : ""
+            }`}
+            onClick={() => {
               setShowNotifications(
                 (prev) => !prev
-              )
-            }
-          >
+              );
 
+              setShowProfileMenu(false);
+            }}
+            aria-label="Notifications"
+          >
             <FaBell />
 
             {notificationCount > 0 && (
-
               <span className="notification-count">
-
                 {notificationCount > 9
                   ? "9+"
                   : notificationCount}
-
               </span>
-
             )}
-
           </button>
 
-
-          {/* Notification Dropdown */}
+          {/* NOTIFICATION DROPDOWN */}
 
           {showNotifications && (
-
             <div className="notification-dropdown">
 
               {/* Header */}
@@ -307,158 +286,154 @@ function Navbar({ setSidebarOpen }) {
               <div className="notification-header">
 
                 <div>
-
                   <h5>
                     Notifications
                   </h5>
 
                   <span>
-                    Stay updated with campus events
+                    Stay updated with campus
+                    events
                   </span>
-
                 </div>
 
                 <span className="notification-total">
                   {notificationCount}
                 </span>
-
               </div>
 
-
-              {/* Upcoming */}
+              {/* UPCOMING EVENTS */}
 
               <div className="notification-section">
 
                 <div className="notification-section-title">
+                  <span className="notification-title-icon">
+                    <FaCalendarAlt />
+                  </span>
 
-                  <FaCalendarAlt />
-
-                  Upcoming Events
-
+                  <span>
+                    Upcoming Events
+                  </span>
                 </div>
 
-
                 {upcomingEvents.length === 0 ? (
-
                   <div className="notification-empty">
+                    <FaCalendarAlt />
 
-                    No upcoming events.
-
+                    <span>
+                      No upcoming events.
+                    </span>
                   </div>
-
                 ) : (
+                  upcomingEvents.map(
+                    (event) => {
+                      const days =
+                        getDaysRemaining(
+                          event.startDate
+                        );
 
-                  upcomingEvents.map((event) => {
+                      return (
+                        <div
+                          key={event._id}
+                          className="notification-event"
+                        >
 
-                    const days =
-                      getDaysRemaining(
-                        event.startDate
-                      );
-
-                    return (
-
-                      <div
-                        key={event._id}
-                        className="notification-event"
-                      >
-
-                        <div className="notification-event-icon">
-                          <FaCalendarAlt />
-                        </div>
-
-                        <div className="notification-event-content">
-
-                          <strong>
-                            {event.eventName}
-                          </strong>
-
-                          <div className="notification-event-detail">
-
+                          <div className="notification-event-icon">
                             <FaCalendarAlt />
-
-                            {formatDate(
-                              event.startDate
-                            )}
-
-                            {" - "}
-
-                            {formatDate(
-                              event.endDate
-                            )}
-
                           </div>
 
-                          <div className="notification-event-detail">
+                          <div className="notification-event-content">
 
-                            <FaMapMarkerAlt />
+                            <strong>
+                              {event.eventName}
+                            </strong>
 
-                            {event.venue ||
-                              "Venue not specified"}
+                            {/* DATE */}
+
+                            <div className="notification-event-detail">
+                              <FaCalendarAlt />
+
+                              <span>
+                                {formatDate(
+                                  event.startDate
+                                )}
+
+                                {" - "}
+
+                                {formatDate(
+                                  event.endDate
+                                )}
+                              </span>
+                            </div>
+
+                            {/* VENUE */}
+
+                            <div className="notification-event-detail">
+                              <FaMapMarkerAlt />
+
+                              <span>
+                                {event.venue ||
+                                  "Venue not specified"}
+                              </span>
+                            </div>
+
+                            {/* DAYS */}
+
+                            <span
+                              className={
+                                days <= 0
+                                  ? "event-badge event-today"
+                                  : "event-badge"
+                              }
+                            >
+                              <FaClock />
+
+                              <span>
+                                {days <= 0
+                                  ? "Starts Today"
+                                  : `${days} days remaining`}
+                              </span>
+                            </span>
 
                           </div>
-
-
-                          <span
-                            className={
-                              days <= 0
-                                ? "event-badge event-today"
-                                : "event-badge"
-                            }
-                          >
-
-                            <FaClock />
-
-                            {days <= 0
-                              ? "Starts Today"
-                              : `${days} days remaining`}
-
-                          </span>
-
                         </div>
-
-                      </div>
-
-                    );
-
-                  })
-
+                      );
+                    }
+                  )
                 )}
-
               </div>
 
+              {/* LATEST EVENTS */}
 
-              {/* Latest Events */}
-
-              <div className="notification-section">
+              <div className="notification-section latest-events-section">
 
                 <div className="notification-section-title latest-title">
 
-                  <FaClock />
+                  <span className="notification-title-icon latest-icon">
+                    <FaClock />
+                  </span>
 
-                  Latest Events
+                  <span>
+                    Latest Events
+                  </span>
 
                 </div>
 
-
                 {latestEvents.length === 0 ? (
-
                   <div className="notification-empty">
+                    <FaClock />
 
-                    No events found.
-
+                    <span>
+                      No events found.
+                    </span>
                   </div>
-
                 ) : (
-
                   latestEvents
                     .slice(0, 5)
                     .map((event) => (
-
                       <div
                         key={event._id}
                         className="latest-event"
                       >
-
                         <strong>
                           {event.eventName}
                         </strong>
@@ -469,38 +444,46 @@ function Navbar({ setSidebarOpen }) {
                             event.createdAt
                           )}
                         </span>
-
                       </div>
-
                     ))
-
                 )}
-
               </div>
-
             </div>
-
           )}
-
         </div>
-
 
         {/* ===================================
             PROFILE
         =================================== */}
 
-        <div className="navbar-profile-wrapper">
-
+        <div
+          className="navbar-profile-wrapper"
+          ref={profileRef}
+        >
           <button
-            className="navbar-profile"
-            onClick={() =>
+            type="button"
+            className={`navbar-profile ${
+              showProfileMenu
+                ? "navbar-profile-active"
+                : ""
+            }`}
+            onClick={() => {
               setShowProfileMenu(
                 (prev) => !prev
-              )
-            }
+              );
+
+              setShowNotifications(false);
+            }}
+            aria-label="User profile menu"
           >
 
-            <FaUserCircle />
+            {/* USER ICON */}
+
+            <span className="navbar-profile-icon">
+              <FaUserCircle />
+            </span>
+
+            {/* USER INFORMATION */}
 
             <div className="navbar-profile-info">
 
@@ -514,6 +497,8 @@ function Navbar({ setSidebarOpen }) {
 
             </div>
 
+            {/* CHEVRON */}
+
             <FaChevronDown
               className={`profile-chevron ${
                 showProfileMenu
@@ -524,62 +509,90 @@ function Navbar({ setSidebarOpen }) {
 
           </button>
 
+          {/* PROFILE DROPDOWN */}
 
           {showProfileMenu && (
-
             <div className="profile-dropdown">
 
+              {/* PROFILE */}
+
               <button
+                type="button"
+                className="profile-menu-item"
                 onClick={() => {
                   navigate("/profile");
                   setShowProfileMenu(false);
                 }}
               >
-                My Profile
+                <span className="profile-menu-icon">
+                  <FaUser />
+                </span>
+
+                <span>
+                  My Profile
+                </span>
               </button>
 
+              {/* SETTINGS */}
+
               <button
+                type="button"
+                className="profile-menu-item"
                 onClick={() => {
                   navigate("/settings");
                   setShowProfileMenu(false);
                 }}
               >
-                Settings
+                <span className="profile-menu-icon">
+                  <FaCog />
+                </span>
+
+                <span>
+                  Settings
+                </span>
               </button>
 
-              <hr />
+              <div className="profile-dropdown-divider" />
+
+              {/* LOGOUT */}
 
               <button
-                className="profile-logout"
+                type="button"
+                className="profile-menu-item profile-logout"
                 onClick={handleLogout}
               >
-                Logout
+                <span className="profile-menu-icon">
+                  <FaSignOutAlt />
+                </span>
+
+                <span>
+                  Logout
+                </span>
               </button>
 
             </div>
-
           )}
-
         </div>
-
 
         {/* ===================================
             DESKTOP LOGOUT
         =================================== */}
 
         <button
+          type="button"
           className="navbar-logout-btn"
           onClick={handleLogout}
         >
-          Logout
+          <FaSignOutAlt />
+
+          <span>
+            Logout
+          </span>
         </button>
 
       </div>
-
     </header>
-
   );
-
 }
 
 export default Navbar;

@@ -5,134 +5,279 @@ import {
   FaClock,
   FaCheckCircle,
   FaTimesCircle,
-} from "react-icons/fa"; 
+  FaClipboardCheck,
+  FaArrowRight,
+} from "react-icons/fa";
+
 import {
   getOrganizerLeaves,
   getOrganizerStats,
 } from "../api/organizerApi";
+
 import Loader from "../components/Loader";
 
 function OrganizerDashboard() {
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [stats, setStats] = useState({
-  pending: 0,
-  approved: 0,
-  rejected: 0,
-});
-useEffect(() => {
-  fetchLeaves();
-  fetchStats();
-}, []);
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+  });
 
-  // temporary fetchLeaves function for debugging
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  const loadDashboard = async () => {
+    try {
+      setLoading(true);
+
+      await Promise.all([
+        fetchLeaves(),
+        fetchStats(),
+      ]);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const fetchLeaves = async () => {
-  try {
-    const response = await getOrganizerLeaves();
-
-    setLeaves(response.data.data);
-  } catch (error) {
-    console.log(error);
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      const response = await getOrganizerLeaves();
+      setLeaves(response.data.data || []);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const fetchStats = async () => {
     try {
       const response = await getOrganizerStats();
 
       setStats({
-        pending: response.data.pending,
-        approved: response.data.approved,
-        rejected: response.data.rejected,
+        pending: response.data.pending || 0,
+        approved: response.data.approved || 0,
+        rejected: response.data.rejected || 0,
       });
-
     } catch (error) {
       console.log(error);
     }
   };
 
-if (loading) {
-  return <Loader />;
-}
+  if (loading) {
+    return <Loader />;
+  }
+
+  const statCards = [
+    {
+      title: "Pending Requests",
+      value: stats.pending,
+      icon: <FaClock />,
+      color: "#f59e0b",
+      bg: "#fff7ed",
+      description: "Awaiting your review",
+    },
+    {
+      title: "Approved",
+      value: stats.approved,
+      icon: <FaCheckCircle />,
+      color: "#16a34a",
+      bg: "#f0fdf4",
+      description: "Successfully approved",
+    },
+    {
+      title: "Rejected",
+      value: stats.rejected,
+      icon: <FaTimesCircle />,
+      color: "#dc2626",
+      bg: "#fef2f2",
+      description: "Requests rejected",
+    },
+  ];
 
   return (
     <DashboardLayout>
+      <div className="container-fluid px-0">
 
-      <h2 className="fw-bold">
-        Organizer Dashboard
-      </h2>
+        {/* ================= HEADER ================= */}
+        <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4">
 
-      <p className="text-muted">
-        Manage student duty leave requests.
-      </p>
+          <div>
+            <div className="d-flex align-items-center gap-2 mb-2">
+              <div
+                className="d-flex align-items-center justify-content-center rounded-3"
+                style={{
+                  width: "42px",
+                  height: "42px",
+                  background: "#eff6ff",
+                  color: "#2563eb",
+                }}
+              >
+                <FaClipboardCheck />
+              </div>
 
-      <div className="row g-4 mt-2">
+              <span
+                className="fw-semibold"
+                style={{
+                  color: "#2563eb",
+                  fontSize: "14px",
+                }}
+              >
+                LEAVE MANAGEMENT
+              </span>
+            </div>
 
-        <div className="col-md-4">
-          <div className="card shadow border-0 h-100">
-            <div className="card-body text-center">
+            <h2
+              className="fw-bold mb-1"
+              style={{
+                color: "#111827",
+                letterSpacing: "-0.5px",
+              }}
+            >
+              Organizer Dashboard
+            </h2>
 
-              <FaClock className="fs-1 text-warning mb-3"/>
+            <p className="text-muted mb-0">
+              Review and manage student duty leave requests.
+            </p>
+          </div>
 
-              <h3>{stats.pending}</h3>
-
-              <p className="mb-0">
-                Pending Requests
-              </p>
-
+          <div className="mt-3 mt-lg-0">
+            <div
+              className="px-3 py-2 rounded-3 d-flex align-items-center gap-2"
+              style={{
+                background: "#f8fafc",
+                border: "1px solid #e5e7eb",
+                color: "#475569",
+                fontSize: "14px",
+              }}
+            >
+              <FaClipboardCheck />
+              <span>
+                {stats.pending} request
+                {stats.pending !== 1 ? "s" : ""} awaiting review
+              </span>
+              <FaArrowRight
+                style={{
+                  color: "#94a3b8",
+                  fontSize: "12px",
+                }}
+              />
             </div>
           </div>
         </div>
 
-        <div className="col-md-4">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
+        {/* ================= STATISTICS ================= */}
+        <div className="row g-4 mb-4">
 
-              <FaCheckCircle className="fs-1 text-success mb-3"/>
+          {statCards.map((card, index) => (
+            <div
+              className="col-12 col-md-6 col-xl-4"
+              key={index}
+            >
+              <div
+                className="card border-0 h-100"
+                style={{
+                  borderRadius: "18px",
+                  boxShadow: "0 6px 24px rgba(15, 23, 42, 0.07)",
+                  transition: "all 0.25s ease",
+                  borderLeft: `4px solid ${card.color}`,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform =
+                    "translateY(-4px)";
+                  e.currentTarget.style.boxShadow =
+                    "0 12px 30px rgba(15, 23, 42, 0.12)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow =
+                    "0 6px 24px rgba(15, 23, 42, 0.07)";
+                }}
+              >
+                <div className="card-body p-4">
 
-              <h3>{stats.approved}</h3>
+                  <div className="d-flex justify-content-between align-items-start">
 
-              <p className="mb-0">
-                Approved
-              </p>
+                    <div>
+                      <p
+                        className="text-muted mb-2 fw-medium"
+                        style={{ fontSize: "14px" }}
+                      >
+                        {card.title}
+                      </p>
 
+                      <h2
+                        className="fw-bold mb-1"
+                        style={{
+                          fontSize: "34px",
+                          color: "#111827",
+                        }}
+                      >
+                        {card.value}
+                      </h2>
+
+                      <small className="text-muted">
+                        {card.description}
+                      </small>
+                    </div>
+
+                    <div
+                      className="d-flex align-items-center justify-content-center rounded-4"
+                      style={{
+                        width: "54px",
+                        height: "54px",
+                        background: card.bg,
+                        color: card.color,
+                        fontSize: "23px",
+                      }}
+                    >
+                      {card.icon}
+                    </div>
+
+                  </div>
+
+                  <div
+                    className="mt-4"
+                    style={{
+                      height: "4px",
+                      borderRadius: "10px",
+                      background: card.bg,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width:
+                          card.value > 0 ? "65%" : "10%",
+                        height: "100%",
+                        borderRadius: "10px",
+                        background: card.color,
+                      }}
+                    />
+                  </div>
+
+                </div>
+              </div>
             </div>
-          </div>
+          ))}
+
         </div>
 
-        <div className="col-md-4">
-          <div className="card shadow-sm border-0">
-            <div className="card-body text-center">
+        {/* ================= REQUEST TABLE ================= */}
 
-              <FaTimesCircle className="fs-1 text-danger mb-3"/>
-
-              <h3>{stats.rejected}</h3>
-
-              <p className="mb-0">
-                Rejected
-              </p>
-
-            </div>
-          </div>
-        </div>
+        <OrganizerLeaveTable
+          leaves={leaves}
+          fetchLeaves={fetchLeaves}
+          fetchStats={fetchStats}
+        />
 
       </div>
-
-    {loading ? (
-      <Loader />
-) : (
-  <OrganizerLeaveTable
-    leaves={leaves}
-    fetchLeaves={fetchLeaves}
-    fetchStats={fetchStats}
-  />
-)}
-
     </DashboardLayout>
   );
-  
 }
 
 export default OrganizerDashboard;

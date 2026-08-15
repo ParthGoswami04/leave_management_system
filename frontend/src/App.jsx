@@ -18,6 +18,7 @@ import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Loader from "./components/Loader";
 import Settings from "./pages/Settings";
+import "./styles/dashboardTheme.css";
 
 import Home from "./pages/Home";
 

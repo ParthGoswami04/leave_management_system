@@ -1,0 +1,108 @@
+/* =========================================
+   DASHBOARD THEME
+========================================= */
+
+:root {
+  --nav-bg: #ffffff;
+  --nav-text: #172033;
+  --nav-muted: #64748b;
+  --nav-border: #e2e8f0;
+
+  --sidebar-bg: #111827;
+  --sidebar-text: #f8fafc;
+  --sidebar-muted: #94a3b8;
+
+  --page-bg: #f5f7fb;
+  --card-bg: #ffffff;
+}
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+.dark-mode {
+  --nav-bg: #111827;
+  --nav-text: #f8fafc;
+  --nav-muted: #94a3b8;
+  --nav-border: #263244;
+
+  --sidebar-bg: #0b1120;
+  --sidebar-text: #f8fafc;
+  --sidebar-muted: #94a3b8;
+
+  --page-bg: #0f172a;
+  --card-bg: #111827;
+}
+
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.custom-navbar {
+  background: var(--nav-bg) !important;
+  color: var(--nav-text) !important;
+  border-bottom: 1px solid var(--nav-border);
+}
+
+.custom-navbar-title {
+  color: var(--nav-text) !important;
+}
+
+.custom-navbar-icon {
+  color: var(--nav-text) !important;
+}
+
+.custom-navbar-user-name {
+  color: var(--nav-text) !important;
+}
+
+.custom-navbar-user-role {
+  color: var(--nav-muted) !important;
+}
+
+.custom-navbar-button {
+  color: var(--nav-text) !important;
+  border-color: var(--nav-border) !important;
+}
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.custom-sidebar {
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+}
+
+.custom-sidebar-title {
+  color: var(--sidebar-text) !important;
+}
+
+.custom-sidebar-subtitle {
+  color: var(--sidebar-muted) !important;
+}
+
+.custom-sidebar-link {
+  color: var(--sidebar-muted) !important;
+  transition: all 0.25s ease;
+}
+
+.custom-sidebar-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.custom-sidebar-link.active {
+  color: #ffffff !important;
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #4f46e5
+  );
+}
+
+.custom-sidebar-logout {
+  color: #ffffff !important;
+}

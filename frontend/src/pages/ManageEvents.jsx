@@ -1,31 +1,66 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import DashboardLayout from "../layouts/DashboardLayout";
 import {
-    createEvent,
-    getOrganizers,
-    getEvents,
-    deleteEvent,
-    updateEvent,
+  FaCalendarAlt,
+  FaCalendarCheck,
+  FaEdit,
+  FaTrash,
+  FaSearch,
+  FaPlus,
+  FaTimes,
+  FaSave,
+  FaUserTie,
+  FaMapMarkerAlt,
+  FaUsers,
+  FaGraduationCap,
+  FaLayerGroup,
+  FaInfoCircle,
+  FaClock,
+} from "react-icons/fa";
+
+import DashboardLayout from "../layouts/DashboardLayout";
+
+import {
+  createEvent,
+  getOrganizers,
+  getEvents,
+  deleteEvent,
+  updateEvent,
 } from "../api/eventApi";
+
+import "../styles/ManageEvents.css";
+
+const INITIAL_FORM = {
+  eventName: "",
+  organizer: "",
+  course: "",
+  year: "",
+  section: "",
+  venue: "",
+  maxParticipants: "",
+  description: "",
+  startDate: "",
+  endDate: "",
+};
 
 function ManageEvents() {
   const [organizers, setOrganizers] = useState([]);
   const [events, setEvents] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
   const [editingEventId, setEditingEventId] = useState(null);
-  const [formData, setFormData] = useState({
-    eventName: "",
-    organizer: "",
-    course: "",
-    year: "",
-    section: "",
-    venue: "",
-    maxParticipants: "",
-    description: "",
-    startDate: "",
-    endDate: "",
-  });
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const [formData, setFormData] = useState(INITIAL_FORM);
+
+  /* ================================
+     FETCH DATA
+  ================================= */
 
   useEffect(() => {
     fetchOrganizers();
@@ -35,551 +70,1150 @@ function ManageEvents() {
   const fetchOrganizers = async () => {
     try {
       const res = await getOrganizers();
-      setOrganizers(res.data.data);
-       console.log(res.data);
-      setOrganizers(res.data.data);
+
+      setOrganizers(res.data.data || []);
     } catch (error) {
       console.log(error);
+
       toast.error("Failed to load organizers");
     }
   };
+
   const fetchEvents = async () => {
     try {
+      setLoading(true);
+
       const res = await getEvents();
 
-      setEvents(res.data.data);
-
+      setEvents(res.data.data || []);
     } catch (error) {
-
       console.log(error);
 
       toast.error("Failed to load events");
-
     } finally {
-
       setLoading(false);
-
     }
   };
 
+  /* ================================
+     FORM
+  ================================= */
+
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const resetForm = () => {
+    setFormData(INITIAL_FORM);
+    setEditingEventId(null);
+  };
+
+  /* ================================
+     EDIT
+  ================================= */
+
+  const handleEdit = (event) => {
+    setEditingEventId(event._id);
+
     setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
+      eventName: event.eventName || "",
+      organizer: event.organizer?._id || event.organizer || "",
+      course: event.course || "",
+      year: event.year || "",
+      section: event.section || "",
+      venue: event.venue || "",
+      maxParticipants: event.maxParticipants || "",
+      description: event.description || "",
+      startDate: event.startDate
+        ? event.startDate.split("T")[0]
+        : "",
+      endDate: event.endDate
+        ? event.endDate.split("T")[0]
+        : "",
+    });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
   };
 
-  const handleEdit = (event) => {
-  setEditingEventId(event._id);
-
-  setFormData({
-    eventName: event.eventName,
-    organizer: event.organizer?._id || event.organizer,
-    course: event.course,
-    year: event.year,
-    section: event.section,
-    venue: event.venue,
-    maxParticipants: event.maxParticipants,
-    description: event.description,
-    startDate: event.startDate.split("T")[0],
-    endDate: event.endDate.split("T")[0],
-  });
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-};
+  /* ================================
+     SUBMIT
+  ================================= */
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  if (
-    !formData.eventName ||
-    !formData.organizer ||
-    !formData.course ||
-    !formData.year ||
-    !formData.section ||
-    !formData.startDate ||
-    !formData.endDate
-  ) {
-    return toast.error("Please fill all required fields");
-  }
+    e.preventDefault();
 
-  if (
-    new Date(formData.endDate) <
-    new Date(formData.startDate)
-  ) {
-    return toast.error(
-      "End date cannot be before start date"
+    if (
+      !formData.eventName.trim() ||
+      !formData.organizer ||
+      !formData.course ||
+      !formData.year ||
+      !formData.section ||
+      !formData.startDate ||
+      !formData.endDate
+    ) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    if (
+      new Date(formData.endDate) <
+      new Date(formData.startDate)
+    ) {
+      toast.error("End date cannot be before start date");
+      return;
+    }
+
+    if (
+      formData.maxParticipants &&
+      Number(formData.maxParticipants) <= 0
+    ) {
+      toast.error("Maximum participants must be greater than 0");
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      if (editingEventId) {
+        await updateEvent(editingEventId, formData);
+
+        toast.success("Event updated successfully");
+      } else {
+        await createEvent(formData);
+
+        toast.success("Event created successfully");
+      }
+
+      await fetchEvents();
+
+      resetForm();
+    } catch (error) {
+      console.log(error);
+
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to save event"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  /* ================================
+     DELETE
+  ================================= */
+
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this event?"
     );
-  }
 
-  try {
-    if (editingEventId) {
-    await updateEvent(editingEventId, formData);
+    if (!confirmDelete) return;
 
-    toast.success("Event Updated Successfully");
-  } else {
-    await createEvent(formData);
+    try {
+      setDeletingId(id);
 
-    toast.success("Event Created Successfully");
-  }
+      const res = await deleteEvent(id);
 
-fetchEvents();
-    fetchEvents();
+      toast.success(
+        res.data?.message ||
+          "Event deleted successfully"
+      );
 
-    setFormData({
-      eventName: "",
-      organizer: "",
-      course: "",
-      year: "",
-      section: "",
-      venue: "",
-      maxParticipants: "",
-      description: "",
-      startDate: "",
-      endDate: "",
+      await fetchEvents();
+    } catch (error) {
+      console.log(error);
+
+      toast.error(
+        error.response?.data?.message ||
+          "Delete failed"
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  /* ================================
+     FILTER EVENTS
+  ================================= */
+
+  const filteredEvents = useMemo(() => {
+    const query = search.toLowerCase().trim();
+
+    return events.filter((event) => {
+      const matchesSearch =
+        !query ||
+        event.eventName
+          ?.toLowerCase()
+          .includes(query) ||
+        event.organizer?.name
+          ?.toLowerCase()
+          .includes(query) ||
+        event.course
+          ?.toLowerCase()
+          .includes(query) ||
+        event.venue
+          ?.toLowerCase()
+          .includes(query);
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "active" && event.isActive) ||
+        (statusFilter === "inactive" && !event.isActive);
+
+      return matchesSearch && matchesStatus;
     });
-    setEditingEventId(null);
+  }, [events, search, statusFilter]);
 
-  } catch (error) {
+  /* ================================
+     STATS
+  ================================= */
 
-    console.log(error);
+  const totalEvents = events.length;
 
-    toast.error(
-      error.response?.data?.message ||
-      "Failed to save event"
+  const activeEvents = events.filter(
+    (event) => event.isActive
+  ).length;
+
+  const inactiveEvents = events.filter(
+    (event) => !event.isActive
+  ).length;
+
+  const totalParticipants = events.reduce(
+    (total, event) =>
+      total + Number(event.maxParticipants || 0),
+    0
+  );
+
+  /* ================================
+     DATE FORMAT
+  ================================= */
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(date).toLocaleDateString(
+      "en-IN",
+      {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }
     );
-  }
-};
-
-const handleDelete = async (id) => {
-
-  if (!window.confirm("Delete this event?"))
-    return;
-
-  try {
-
-    const res = await deleteEvent(id);
-
-    toast.success(res.data.message);
-
-    fetchEvents();
-
-  } catch (error) {
-
-    console.log(error);
-
-    toast.error("Delete failed");
-
-  }
-
-};
+  };
 
   return (
     <DashboardLayout>
-      
-        <div className="container-fluid">
+      <div className="manage-events-page">
 
-  <div className="card shadow border-0">
+        {/* =================================
+            PAGE HEADER
+        ================================= */}
 
-    <div className="card-header bg-primary text-white">
-      <h3 className="mb-0">Create Event</h3>
-    </div>
-    <div className="card shadow border-0 mt-4">
+        <div className="events-page-header">
 
-  <div className="card-header bg-success text-white d-flex justify-content-between">
+          <div className="events-title-wrapper">
 
-    <h4 className="mb-0">
-      Event List
-    </h4>
+            <div className="events-title-icon">
+              <FaCalendarAlt />
+            </div>
 
-    <span className="badge bg-light text-dark">
+            <div>
+              <div className="events-title-row">
+                <h1>Manage Events</h1>
 
-      {events.length} Events
+                <span className="events-count-badge">
+                  {totalEvents} Events
+                </span>
+              </div>
 
-    </span>
+              <p>
+                Create, manage and monitor college
+                events from one place.
+              </p>
+            </div>
 
-  </div>
+          </div>
 
-  <div className="card-body">
+          <button
+            className="events-new-btn"
+            onClick={() => {
+              resetForm();
 
-    {loading ? (
+              window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+              });
+            }}
+          >
+            <FaPlus />
+            Create New Event
+          </button>
 
-      <h5>Loading...</h5>
+        </div>
 
-    ) : (
+        {/* =================================
+            STATS
+        ================================= */}
 
-      <div className="table-responsive">
+        <div className="events-stats-grid">
 
-        <table className="table table-bordered table-hover">
+          <div className="events-stat-card blue">
+            <div className="events-stat-icon">
+              <FaCalendarAlt />
+            </div>
 
-          <thead>
+            <div>
+              <span>Total Events</span>
+              <strong>{totalEvents}</strong>
+            </div>
+          </div>
 
-            <tr>
+          <div className="events-stat-card green">
+            <div className="events-stat-icon">
+              <FaCalendarCheck />
+            </div>
 
-              <th>Event</th>
+            <div>
+              <span>Active Events</span>
+              <strong>{activeEvents}</strong>
+            </div>
+          </div>
 
-              <th>Organizer</th>
+          <div className="events-stat-card red">
+            <div className="events-stat-icon">
+              <FaClock />
+            </div>
 
-              <th>Course</th>
+            <div>
+              <span>Inactive Events</span>
+              <strong>{inactiveEvents}</strong>
+            </div>
+          </div>
 
-              <th>Year</th>
+          <div className="events-stat-card purple">
+            <div className="events-stat-icon">
+              <FaUsers />
+            </div>
 
-              <th>Section</th>
+            <div>
+              <span>Total Capacity</span>
+              <strong>{totalParticipants}</strong>
+            </div>
+          </div>
 
-              <th>Dates</th>
+        </div>
 
-              <th>Status</th>
+        {/* =================================
+            CREATE / EDIT FORM
+        ================================= */}
 
-              <th>Action</th>
+        <section className="events-form-card">
 
-            </tr>
+          <div className="events-form-header">
 
-          </thead>
+            <div className="events-form-heading">
 
-          <tbody>
+              <div className="events-form-header-icon">
+                {editingEventId ? (
+                  <FaEdit />
+                ) : (
+                  <FaPlus />
+                )}
+              </div>
 
-            {events.length > 0 ? (
+              <div>
+                <h2>
+                  {editingEventId
+                    ? "Edit Event"
+                    : "Create New Event"}
+                </h2>
 
-              events.map((event) => (
+                <p>
+                  {editingEventId
+                    ? "Update event information and details"
+                    : "Fill in the details to create a new college event"}
+                </p>
+              </div>
 
-                <tr key={event._id}>
+            </div>
 
-                  <td>{event.eventName}</td>
+            {editingEventId && (
+              <button
+                type="button"
+                className="events-cancel-top"
+                onClick={resetForm}
+              >
+                <FaTimes />
+                Cancel Edit
+              </button>
+            )}
 
-                  <td>
+          </div>
 
-                    {event.organizer?.name}
+          <form
+            className="events-form"
+            onSubmit={handleSubmit}
+          >
 
-                  </td>
+            {/* BASIC INFORMATION */}
 
-                  <td>{event.course}</td>
+            <div className="events-form-section">
 
-                  <td>{event.year}</td>
+              <div className="events-section-title">
+                <div>
+                  <FaInfoCircle />
+                </div>
 
-                  <td>{event.section}</td>
+                <div>
+                  <h3>Basic Information</h3>
+                  <p>
+                    General information about the event
+                  </p>
+                </div>
+              </div>
 
-                  <td>
+              <div className="events-form-grid">
 
-                    {new Date(
-                      event.startDate
-                    ).toLocaleDateString()}
+                <div className="events-field full">
 
-                    <br />
+                  <label>
+                    Event Name
+                    <span>*</span>
+                  </label>
 
-                    {new Date(
-                      event.endDate
-                    ).toLocaleDateString()}
+                  <div className="events-input-wrapper">
+                    <FaCalendarAlt />
 
-                  </td>
+                    <input
+                      type="text"
+                      name="eventName"
+                      value={formData.eventName}
+                      onChange={handleChange}
+                      placeholder="Enter event name"
+                    />
+                  </div>
 
-                  <td>
+                </div>
 
-                    {event.isActive ? (
+                <div className="events-field">
 
-                      <span className="badge bg-success">
+                  <label>
+                    Organizer
+                    <span>*</span>
+                  </label>
 
-                        Active
+                  <div className="events-input-wrapper">
+                    <FaUserTie />
 
-                      </span>
+                    <select
+                      name="organizer"
+                      value={formData.organizer}
+                      onChange={handleChange}
+                    >
+                      <option value="">
+                        Select Organizer
+                      </option>
 
+                      {organizers.map((org) => (
+                        <option
+                          key={org._id}
+                          value={org._id}
+                        >
+                          {org.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                </div>
+
+                <div className="events-field">
+
+                  <label>
+                    Venue
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaMapMarkerAlt />
+
+                    <input
+                      type="text"
+                      name="venue"
+                      value={formData.venue}
+                      onChange={handleChange}
+                      placeholder="e.g. Seminar Hall"
+                    />
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* TARGET AUDIENCE */}
+
+            <div className="events-form-section">
+
+              <div className="events-section-title">
+                <div>
+                  <FaGraduationCap />
+                </div>
+
+                <div>
+                  <h3>Target Audience</h3>
+                  <p>
+                    Define which students can participate
+                  </p>
+                </div>
+              </div>
+
+              <div className="events-form-grid">
+
+                <div className="events-field">
+
+                  <label>
+                    Course
+                    <span>*</span>
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaGraduationCap />
+
+                    <select
+                      name="course"
+                      value={formData.course}
+                      onChange={handleChange}
+                    >
+                      <option value="">
+                        Select Course
+                      </option>
+
+                      <option value="B.Tech">
+                        B.Tech
+                      </option>
+
+                      <option value="BCA">
+                        BCA
+                      </option>
+
+                      <option value="BBA">
+                        BBA
+                      </option>
+                    </select>
+                  </div>
+
+                </div>
+
+                <div className="events-field">
+
+                  <label>
+                    Year
+                    <span>*</span>
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaLayerGroup />
+
+                    <select
+                      name="year"
+                      value={formData.year}
+                      onChange={handleChange}
+                    >
+                      <option value="">
+                        Select Year
+                      </option>
+
+                      <option value="1">
+                        1st Year
+                      </option>
+
+                      <option value="2">
+                        2nd Year
+                      </option>
+
+                      <option value="3">
+                        3rd Year
+                      </option>
+
+                      <option value="4">
+                        4th Year
+                      </option>
+                    </select>
+                  </div>
+
+                </div>
+
+                <div className="events-field">
+
+                  <label>
+                    Section
+                    <span>*</span>
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaUsers />
+
+                    <select
+                      name="section"
+                      value={formData.section}
+                      onChange={handleChange}
+                    >
+                      <option value="">
+                        Select Section
+                      </option>
+
+                      <option value="A">
+                        Section A
+                      </option>
+
+                      <option value="B">
+                        Section B
+                      </option>
+
+                      <option value="C">
+                        Section C
+                      </option>
+                    </select>
+                  </div>
+
+                </div>
+
+                <div className="events-field">
+
+                  <label>
+                    Maximum Participants
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaUsers />
+
+                    <input
+                      type="number"
+                      min="1"
+                      name="maxParticipants"
+                      value={formData.maxParticipants}
+                      onChange={handleChange}
+                      placeholder="e.g. 100"
+                    />
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* SCHEDULE */}
+
+            <div className="events-form-section">
+
+              <div className="events-section-title">
+                <div>
+                  <FaClock />
+                </div>
+
+                <div>
+                  <h3>Event Schedule</h3>
+                  <p>
+                    Select the event start and end dates
+                  </p>
+                </div>
+              </div>
+
+              <div className="events-form-grid">
+
+                <div className="events-field">
+
+                  <label>
+                    Start Date
+                    <span>*</span>
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaCalendarAlt />
+
+                    <input
+                      type="date"
+                      name="startDate"
+                      value={formData.startDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                </div>
+
+                <div className="events-field">
+
+                  <label>
+                    End Date
+                    <span>*</span>
+                  </label>
+
+                  <div className="events-input-wrapper">
+                    <FaCalendarCheck />
+
+                    <input
+                      type="date"
+                      name="endDate"
+                      value={formData.endDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* DESCRIPTION */}
+
+            <div className="events-form-section">
+
+              <div className="events-section-title">
+                <div>
+                  <FaInfoCircle />
+                </div>
+
+                <div>
+                  <h3>Event Description</h3>
+                  <p>
+                    Provide additional information about the event
+                  </p>
+                </div>
+              </div>
+
+              <div className="events-field">
+
+                <label>Description</label>
+
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  rows="5"
+                  placeholder="Write a short description about the event..."
+                />
+
+              </div>
+
+            </div>
+
+            {/* ACTIONS */}
+
+            <div className="events-form-actions">
+
+              <button
+                type="button"
+                className="events-secondary-btn"
+                onClick={resetForm}
+                disabled={saving}
+              >
+                <FaTimes />
+                Clear
+              </button>
+
+              <button
+                type="submit"
+                className="events-primary-btn"
+                disabled={saving}
+              >
+                {saving ? (
+                  <>
+                    <span className="events-spinner" />
+                    {editingEventId
+                      ? "Updating..."
+                      : "Creating..."}
+                  </>
+                ) : (
+                  <>
+                    {editingEventId ? (
+                      <FaSave />
                     ) : (
-
-                      <span className="badge bg-danger">
-
-                        Inactive
-
-                      </span>
-
+                      <FaPlus />
                     )}
 
-                  </td>
+                    {editingEventId
+                      ? "Update Event"
+                      : "Create Event"}
+                  </>
+                )}
+              </button>
 
-                  <td>
+            </div>
 
-                    <button
-                      className="btn btn-sm btn-warning me-2"
-                      onClick={() => handleEdit(event)}
-                    >
-                      Edit
-                    </button>
+          </form>
 
-                    <button
-                      className="btn btn-sm btn-danger"
-                      onClick={() =>
-                        handleDelete(event._id)
-                      }
-                    >
-                      Delete
-                    </button>
+        </section>
 
-                  </td>
+        {/* =================================
+            EVENT LIST
+        ================================= */}
 
-                </tr>
+        <section className="events-list-card">
 
-              ))
+          <div className="events-list-header">
+
+            <div className="events-list-title">
+
+              <div className="events-list-icon">
+                <FaCalendarCheck />
+              </div>
+
+              <div>
+                <h2>Event List</h2>
+                <p>
+                  Manage all created events
+                </p>
+              </div>
+
+            </div>
+
+            <div className="events-list-count">
+              {filteredEvents.length} Results
+            </div>
+
+          </div>
+
+          {/* SEARCH / FILTER */}
+
+          <div className="events-toolbar">
+
+            <div className="events-search">
+
+              <FaSearch />
+
+              <input
+                type="text"
+                value={search}
+                onChange={(e) =>
+                  setSearch(e.target.value)
+                }
+                placeholder="Search event, organizer, course or venue..."
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                >
+                  <FaTimes />
+                </button>
+              )}
+
+            </div>
+
+            <div className="events-filter">
+
+              <button
+                className={
+                  statusFilter === "all"
+                    ? "active"
+                    : ""
+                }
+                onClick={() =>
+                  setStatusFilter("all")
+                }
+              >
+                All
+              </button>
+
+              <button
+                className={
+                  statusFilter === "active"
+                    ? "active"
+                    : ""
+                }
+                onClick={() =>
+                  setStatusFilter("active")
+                }
+              >
+                Active
+              </button>
+
+              <button
+                className={
+                  statusFilter === "inactive"
+                    ? "active"
+                    : ""
+                }
+                onClick={() =>
+                  setStatusFilter("inactive")
+                }
+              >
+                Inactive
+              </button>
+
+            </div>
+
+          </div>
+
+          {/* TABLE */}
+
+          <div className="events-table-wrapper">
+
+            {loading ? (
+
+              <div className="events-loading">
+
+                <div className="events-loading-spinner" />
+
+                <h3>Loading Events...</h3>
+
+                <p>
+                  Please wait while we fetch your events.
+                </p>
+
+              </div>
+
+            ) : filteredEvents.length === 0 ? (
+
+              <div className="events-empty">
+
+                <div className="events-empty-icon">
+                  <FaCalendarAlt />
+                </div>
+
+                <h3>No Events Found</h3>
+
+                <p>
+                  {search
+                    ? "Try changing your search or filter."
+                    : "Create your first event using the form above."}
+                </p>
+
+                {search && (
+                  <button
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("all");
+                    }}
+                  >
+                    Clear Filters
+                  </button>
+                )}
+
+              </div>
 
             ) : (
 
-              <tr>
+              <table className="events-table">
 
-                <td
-                  colSpan="8"
-                  className="text-center"
-                >
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Organizer</th>
+                    <th>Audience</th>
+                    <th>Schedule</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
 
-                  No Events Found
+                <tbody>
 
-                </td>
+                  {filteredEvents.map((event) => (
 
-              </tr>
+                    <tr key={event._id}>
+
+                      {/* EVENT */}
+
+                      <td>
+
+                        <div className="event-name-cell">
+
+                          <div className="event-avatar">
+                            <FaCalendarAlt />
+                          </div>
+
+                          <div>
+                            <strong>
+                              {event.eventName}
+                            </strong>
+
+                            <small>
+                              {event.description
+                                ? event.description.length >
+                                  55
+                                  ? `${event.description.slice(
+                                      0,
+                                      55
+                                    )}...`
+                                  : event.description
+                                : "No description"}
+                            </small>
+                          </div>
+
+                        </div>
+
+                      </td>
+
+                      {/* ORGANIZER */}
+
+                      <td>
+
+                        <div className="event-organizer-cell">
+
+                          <div className="event-mini-avatar">
+                            {event.organizer?.name
+                              ?.charAt(0)
+                              ?.toUpperCase() || "O"}
+                          </div>
+
+                          <span>
+                            {event.organizer?.name ||
+                              "Unknown"}
+                          </span>
+
+                        </div>
+
+                      </td>
+
+                      {/* AUDIENCE */}
+
+                      <td>
+
+                        <div className="event-audience">
+
+                          <strong>
+                            {event.course || "-"}
+                          </strong>
+
+                          <span>
+                            Year {event.year || "-"} •{" "}
+                            Section{" "}
+                            {event.section || "-"}
+                          </span>
+
+                        </div>
+
+                      </td>
+
+                      {/* DATES */}
+
+                      <td>
+
+                        <div className="event-dates">
+
+                          <span>
+                            <FaCalendarAlt />
+                            {formatDate(
+                              event.startDate
+                            )}
+                          </span>
+
+                          <span>
+                            <FaCalendarCheck />
+                            {formatDate(
+                              event.endDate
+                            )}
+                          </span>
+
+                        </div>
+
+                      </td>
+
+                      {/* VENUE */}
+
+                      <td>
+
+                        <div className="event-venue">
+
+                          <FaMapMarkerAlt />
+
+                          <span>
+                            {event.venue || "Not specified"}
+                          </span>
+
+                        </div>
+
+                      </td>
+
+                      {/* STATUS */}
+
+                      <td>
+
+                        {event.isActive ? (
+
+                          <span className="event-status active">
+                            <span />
+                            Active
+                          </span>
+
+                        ) : (
+
+                          <span className="event-status inactive">
+                            <span />
+                            Inactive
+                          </span>
+
+                        )}
+
+                      </td>
+
+                      {/* ACTIONS */}
+
+                      <td>
+
+                        <div className="event-actions">
+
+                          <button
+                            className="event-edit-btn"
+                            onClick={() =>
+                              handleEdit(event)
+                            }
+                            title="Edit Event"
+                          >
+                            <FaEdit />
+                          </button>
+
+                          <button
+                            className="event-delete-btn"
+                            disabled={
+                              deletingId === event._id
+                            }
+                            onClick={() =>
+                              handleDelete(event._id)
+                            }
+                            title="Delete Event"
+                          >
+                            {deletingId === event._id ? (
+                              <span className="events-small-spinner" />
+                            ) : (
+                              <FaTrash />
+                            )}
+                          </button>
+
+                        </div>
+
+                      </td>
+
+                    </tr>
+
+                  ))}
+
+                </tbody>
+
+              </table>
 
             )}
 
-          </tbody>
+          </div>
 
-        </table>
-
-      </div>
-
-    )}
-
-  </div>
-
-</div>
-
-    <div className="card-body">
-
-      <div className="row">
-
-        {/* Event Name */}
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">
-            Event Name
-          </label>
-
-          <input
-            type="text"
-            className="form-control"
-            name="eventName"
-            value={formData.eventName}
-            onChange={handleChange}
-          />
-        </div>
-
-        {/* Organizer */}
-
-        <div className="col-md-6 mb-3">
-          <label className="form-label">
-            Organizer
-          </label>
-
-          <select
-            className="form-select"
-            name="organizer"
-            value={formData.organizer}
-            onChange={handleChange}
-          >
-            <option value="">
-              Select Organizer
-            </option>
-
-            {organizers.map((org) => (
-              <option
-                key={org._id}
-                value={org._id}
-              >
-                {org.name}
-              </option>
-            ))}
-
-          </select>
-        </div>
-
-        {/* Course */}
-
-        <div className="col-md-4 mb-3">
-
-          <label className="form-label">
-            Course
-          </label>
-
-          <select
-            className="form-select"
-            name="course"
-            value={formData.course}
-            onChange={handleChange}
-          >
-            <option value="">Select</option>
-
-            <option>B.Tech</option>
-            <option>BCA</option>
-            <option>BBA</option>
-
-          </select>
-
-        </div>
-
-        {/* Year */}
-
-        <div className="col-md-4 mb-3">
-
-          <label className="form-label">
-            Year
-          </label>
-
-          <select
-            className="form-select"
-            name="year"
-            value={formData.year}
-            onChange={handleChange}
-          >
-            <option value="">Select</option>
-
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-
-          </select>
-
-        </div>
-
-
-
-        <div className="col-md-4 mb-3">
-
-          <label className="form-label">
-            Section
-          </label>
-
-          <select
-            className="form-select"
-            name="section"
-            value={formData.section}
-            onChange={handleChange}
-          >
-            <option value="">Select</option>
-
-            <option>A</option>
-            <option>B</option>
-            <option>C</option>
-
-          </select>
-
-        </div>
-
-        <div className="col-md-6 mb-3">
-  <label className="form-label">
-    Venue
-  </label>
-
-  <input
-    type="text"
-    className="form-control"
-    name="venue"
-    value={formData.venue}
-    onChange={handleChange}
-  />
-</div>
-
-<div className="col-md-6 mb-3">
-  <label className="form-label">
-    Maximum Participants
-  </label>
-
-  <input
-    type="number"
-    className="form-control"
-    name="maxParticipants"
-    value={formData.maxParticipants}
-    onChange={handleChange}
-  />
-</div>
-<div className="col-md-6 mb-3">
-  <label className="form-label">
-    Start Date
-  </label>
-
-  <input
-    type="date"
-    className="form-control"
-    name="startDate"
-    value={formData.startDate}
-    onChange={handleChange}
-  />
-</div>
-
-<div className="col-md-6 mb-3">
-  <label className="form-label">
-    End Date
-  </label>
-
-  <input
-    type="date"
-    className="form-control"
-    name="endDate"
-    value={formData.endDate}
-    onChange={handleChange}
-  />
-</div>
-
-<div className="col-12 mb-3">
-  <label className="form-label">
-    Description
-  </label>
-
-  <textarea
-    rows="4"
-    className="form-control"
-    name="description"
-    value={formData.description}
-    onChange={handleChange}
-  />
-</div>
-
-<div className="text-end">
-
-  <button
-    className="btn btn-primary px-4"
-    onClick={handleSubmit}
-  >
-    {editingEventId ? "Update Event" : "Create Event"}
-  </button>
-
-</div>
-{editingEventId && (
-  <button
-    type="button"
-    className="btn btn-secondary ms-2"
-    onClick={() => {
-      setEditingEventId(null);
-
-      setFormData({
-        eventName: "",
-        organizer: "",
-        course: "",
-        year: "",
-        section: "",
-        venue: "",
-        maxParticipants: "",
-        description: "",
-        startDate: "",
-        endDate: "",
-      });
-    }}
-  >
-    Cancel
-  </button>
-)}
+        </section>
 
       </div>
-
-    </div>
-    </div>
-    </div>
     </DashboardLayout>
   );
 }

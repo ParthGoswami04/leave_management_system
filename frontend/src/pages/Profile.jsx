@@ -128,18 +128,16 @@ const handlePasswordChange = async () => {
 };
 
 const handleProfileUpdate = async () => {
-
   try {
-
     setSaving(true);
 
     const response = await API.put(
-      "/users/profile",
+      "/user/profile",
       formData
     );
 
     toast.success(
-      response.data.message || "Profile updated successfully."
+      response.data?.message || "Profile updated successfully."
     );
 
     await fetchProfile();
@@ -147,6 +145,7 @@ const handleProfileUpdate = async () => {
     setIsEditing(false);
 
   } catch (err) {
+    console.error("Profile Update Error:", err);
 
     toast.error(
       err.response?.data?.message ||
@@ -154,11 +153,8 @@ const handleProfileUpdate = async () => {
     );
 
   } finally {
-
     setSaving(false);
-
   }
-
 };
 
 const checkOldPassword = async (password) => {
